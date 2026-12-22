@@ -1,19 +1,24 @@
 """Speech recognition adapters behind one interface."""
 
 import hashlib
-import io
 import json
+import logging
 import math
 from functools import cached_property
+from importlib.util import find_spec
 from pathlib import Path
+from threading import Lock, Thread
 from typing import Any, Protocol
 
 import httpx
 from pydantic import BaseModel
 
+from cairn.audio import read_wav, resample
 from cairn.config import Settings
 from cairn.models import Segment
 
+log = logging.getLogger(__name__)
+WHISPER_RATE = 16_000
 FIXTURES = Path(__file__).parent / "fixtures" / "audio"
 
 
@@ -30,9 +35,13 @@ class AsrUnavailable(Exception):
 
 
 class AsrProvider(Protocol):
+    """`words` are task terms that may help recognition. They never contain numbers."""
+
     name: str
 
-    def transcribe(self, audio: bytes, lang_hint: str | None) -> Transcript: ...
+    def transcribe(
+        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+    ) -> Transcript: ...
 
 
 class MockAsr:
@@ -50,7 +59,9 @@ class MockAsr:
             for name, entry in listing.items()
         }
 
-    def transcribe(self, audio: bytes, lang_hint: str | None) -> Transcript:
+    def transcribe(
+        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+    ) -> Transcript:
         known = self._known.get(hashlib.sha256(audio).hexdigest())
         if known is None:
             raise AsrUnavailable("Speech recognition is not set up on this server. Please type.")
@@ -58,27 +69,47 @@ class MockAsr:
 
 
 class FasterWhisperAsr:
-    """Local Whisper through faster-whisper. The model downloads on first use."""
+    """Local Whisper through faster-whisper. The model downloads when the server first starts."""
 
     name = "faster_whisper"
 
     def __init__(self, model: str):
         self._size = model
+        self._loading = Lock()
+
+    @property
+    def _model(self) -> Any:
+        with self._loading:
+            return self._loaded
 
     @cached_property
-    def _model(self) -> Any:
+    def _loaded(self) -> Any:
         try:
             from faster_whisper import WhisperModel
         except ImportError as err:
             raise AsrUnavailable("faster-whisper is not installed. Please type.") from err
         return WhisperModel(self._size, device="cpu", compute_type="int8")
 
-    def transcribe(self, audio: bytes, lang_hint: str | None) -> Transcript:
+    def warm_up(self) -> None:
+        """Loads the model early, so the first worker does not wait for it."""
+        try:
+            _ = self._model
+        except Exception:  # any failure is reported when somebody speaks
+            log.exception("The speech model could not be loaded")
+
+    def transcribe(
+        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+    ) -> Transcript:
+        decoded = read_wav(audio)
+        if decoded is None:
+            raise AsrUnavailable("This recording could not be read. Please type.")
         # Hinglish is transcribed as Hindi, which keeps English words in Devanagari.
         language = {"en": "en", "hi": "hi", "hinglish": "hi"}.get(lang_hint or "")
+        hints = [w for w in words or [] if w.isascii() == (language == "en")]
         parts, info = self._model.transcribe(
-            io.BytesIO(audio),
+            resample(*decoded, WHISPER_RATE),
             language=language,
+            hotwords=", ".join(hints) or None,
             vad_filter=True,
             beam_size=5,
             condition_on_previous_text=False,
@@ -111,7 +142,9 @@ class SarvamAsr:
     def __init__(self, api_key: str):
         self._key = api_key
 
-    def transcribe(self, audio: bytes, lang_hint: str | None) -> Transcript:
+    def transcribe(
+        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+    ) -> Transcript:
         if not self._key:
             raise AsrUnavailable("SARVAM_API_KEY is not set. Please type.")
         language = "en-IN" if lang_hint == "en" else "hi-IN"
@@ -140,8 +173,22 @@ class IndicConformerAsr:
 
     name = "indic_conformer"
 
-    def transcribe(self, audio: bytes, lang_hint: str | None) -> Transcript:
+    def transcribe(
+        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+    ) -> Transcript:
         raise AsrUnavailable("IndicConformer is not wired up yet. Please type.")
+
+
+def is_ready(provider: AsrProvider, settings: Settings) -> bool:
+    """True when real speech can be written down, so the app never offers a dead microphone."""
+    if provider.name == "faster_whisper":
+        return find_spec("faster_whisper") is not None
+    return provider.name == "sarvam" and bool(settings.sarvam_api_key)
+
+
+def warm_up(provider: AsrProvider) -> None:
+    if isinstance(provider, FasterWhisperAsr):
+        Thread(target=provider.warm_up, daemon=True).start()
 
 
 def build_asr(settings: Settings) -> AsrProvider:

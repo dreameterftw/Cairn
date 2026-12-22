@@ -245,3 +245,8 @@ def test_quote_check():
 )
 def test_yes_or_no(text: str, answer: str | None):
     assert yes_or_no(text) == answer
+
+
+def test_unexplained_second_number_is_asked_about(pour: Pack):
+    found = extract("length 10 meters, 20, 11 meters", pour, ["length"])
+    assert not found.candidates and found.questions[0].kind == "ambiguous"

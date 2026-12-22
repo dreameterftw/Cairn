@@ -572,7 +572,12 @@ def _read_expected(
     ]
     if len(fits) == 1:
         _settle(text, run, fits[0], found, found[0].start, result)
-    elif len(asked) == 1 and not fits and asked[0].key not in taken:
+    elif len(asked) == 1 and asked[0].key in taken:
+        # A second measurement of the same thing: keep both, so a disagreement becomes a question
+        measured = [q for q in found if q.unit and _in_field_unit(q, asked[0]) is not None]
+        if measured:
+            _settle(text, run, asked[0], measured, measured[0].start, result)
+    elif len(asked) == 1 and not fits:
         quote = text[found[0].start : found[-1].end]
         result.questions.append(Question(field=asked[0].key, kind="unit_mismatch", quote=quote))
 

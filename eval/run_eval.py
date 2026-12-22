@@ -230,13 +230,35 @@ def report(data: dict[str, Any]) -> str:
         *[f"| {r['round']} | {percent(r['values']['accuracy'])} | {r['values']['wrong_values']} | {percent(r['refusal']['recall'])} | {percent(r['parser']['accuracy'])} |"
           for r in data["blind_rounds"]], "",
         "## Speech recognition", "",
-        "**Not run.** No speech has been scored, so there is no word error rate to report.", "",
+        *speech_lines(data["speech"]), "",
         "## Failures", "",
         "| Set | Case | Said | What went wrong |", "|---|---|---|---|",
     ]
     for name in ("holdout", "development"):
         lines += [f"| {name} | {f['id']} | {f['say']} | {f['problem']} |" for f in data[name]["failures"]]
     return "\n".join(lines) + "\n"
+
+
+def speech_summary() -> dict[str, Any]:
+    """Scores saved by run_speech.py, without the individual clips."""
+    path = HERE / "speech_results.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return {name: {k: v for k, v in run.items() if k != "clips"} for name, run in saved.items()}
+
+
+def speech_lines(speech: dict[str, Any]) -> list[str]:
+    if not speech:
+        return ["**Not run.** No speech has been scored, so there is no word error rate to report."]
+    lines = ["Recordings go through the real API with `eval/run_speech.py`. Every transcript is in `speech_results.json`.", "",
+             "| Voices | Language | Clips | Word error rate | Values correct | Wrong values | Seconds per clip |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    for run in speech.values():
+        lines += [
+            f"| {run['about']} | {lang} | {s['clips']} | {percent(s['word_error_rate'])} | "
+            f"{s['values_right']} of {s['values_expected']} | {s['wrong_values']} | {s['median_seconds']} |"
+            for lang, s in run["languages"].items()
+        ]  # fmt: skip
+    real_hindi = any(lang != "en" for run in speech.values() for lang in run["languages"])
+    return lines if real_hindi else [*lines, "", "**Hindi and Hinglish speech: not measured yet.** Computer voices are also easier than people on a site."]
 
 
 def write_json(name: str, data: dict[str, Any]) -> None:
@@ -264,7 +286,7 @@ def main() -> None:
             "p95": round(ordered[int(len(ordered) * 0.95)], 1),
             "note": "Measured in process, without network or speech recognition.",
         },
-        "asr": None,
+        "speech": speech_summary(),
         "blind_rounds": json.loads((HERE / "blind_rounds.json").read_text(encoding="utf-8")),
         **sets,
     }  # fmt: skip

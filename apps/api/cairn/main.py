@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from cairn import ocr
+from cairn import asr, ocr
 from cairn.asr import AsrUnavailable
 from cairn.audit import Event
 from cairn.config import Settings
@@ -105,6 +105,7 @@ async def _read(upload: UploadFile) -> bytes:
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings()
     service = CairnService(config)
+    asr.warm_up(service.asr)
     reviews = Reviews(service)
     app = FastAPI(
         title="Cairn API", version="0.1.0", description="Mark the path. Prove every step."
@@ -152,7 +153,7 @@ def _add_public_routes(app: FastAPI, service: CairnService, config: Settings) ->
     def health() -> Health:
         return Health(
             asr=service.asr.name,
-            asr_ready=service.asr.name in ("faster_whisper", "sarvam"),
+            asr_ready=asr.is_ready(service.asr, config),
             llm=config.llm_enabled,
             ocr=ocr.available(),
             review_locked=bool(config.reviewer_passcode),

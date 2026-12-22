@@ -17,7 +17,7 @@
 | 2:40 | Evaluation page | "On 100 unseen sentences: 85% of values right, 2 wrong, 16 of 18 expert questions caught. Every failure is listed." |
 
 ## Likely questions
-- **Is it accurate on real speech?** Not measured yet. Our scores are for typed text.
+- **Is it accurate on real speech?** English computer voices gave 24 of 24 values, and 22 of 24 in loud noise. Hindi speech is not measured yet.
 - **Isn't this what Sitemate does?** It overlaps. We tie each value to exact words, handle everyday Hindi quantities, and allow offline checking.
 - **What if the model is wrong?** No model is needed. If one is connected, it can only point at words that were really said.
 - **What did it get wrong?** It missed "mujhe jhatka laga", an electric shock told as a plain statement. That is why there is also a Danger button. It also forwards too many harmless questions.

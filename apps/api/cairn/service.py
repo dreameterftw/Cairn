@@ -102,6 +102,13 @@ def parse_pack(source: str) -> Pack:
     return pack
 
 
+def spoken_words(pack: Pack) -> list[str]:
+    """Names of the task's fields and choices, without anything that could suggest a value."""
+    names = [w for f in pack.fields if f.type != "photo" for w in f.synonyms]
+    names += [w for f in pack.fields for o in f.options for w in o.synonyms]
+    return [n for n in names if not parse_quantities(n)]
+
+
 class CairnService:
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -233,12 +240,12 @@ class CairnService:
         replace: bool,
         request_id: str | None,
     ) -> SessionView:
-        session, _ = self.store.load(session_id)
+        session, source = self.store.load(session_id)
         quality = assess_audio(audio)
         if quality.verdict in NO_SPEECH:
             return self._unheard(session_id, quality, request_id)
         asr = self.demo_asr if session.synthetic else self.asr
-        heard = asr.transcribe(audio, session.lang)
+        heard = asr.transcribe(audio, session.lang, spoken_words(parse_pack(source)))
         turn = Turn(
             source="voice",
             text=normalize(heard.text),

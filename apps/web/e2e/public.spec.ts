@@ -18,5 +18,5 @@ test("evaluation page shows measured results, failures and what was not run", as
   await page.goto("/evaluation");
   await expect(page.getByRole("columnheader", { name: "Cairn, held-out" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Failures" })).toBeVisible();
-  await expect(page.getByText("so we claim no word error rate")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Speech recognition" })).toBeVisible();
 });

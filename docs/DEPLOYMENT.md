@@ -25,7 +25,7 @@ Nothing has been deployed publicly yet. CI builds and starts both containers. Th
 Not used. Docker Spaces now [need a paid plan](https://huggingface.co/docs/hub/spaces-overview).
 
 ## Real speech recognition
-- **Local:** `pip install -e ".[asr]"` and `ASR_PROVIDER=faster_whisper`. The `small` model is a [484 MB download](https://huggingface.co/Systran/faster-whisper-small/tree/main) on first use.
+- **Local:** `pip install -e ".[asr]"` and `ASR_PROVIDER=faster_whisper`. The `small` model is a [484 MB download](https://huggingface.co/Systran/faster-whisper-small/tree/main) when the server first starts. A sentence took 1 to 2 seconds on a 24-core PC.
 - **Hosted:** `ASR_PROVIDER=sarvam` and `SARVAM_API_KEY`. Audio then leaves your server.
 
 ## Settings

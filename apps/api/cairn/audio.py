@@ -26,6 +26,18 @@ def read_wav(data: bytes) -> tuple[np.ndarray, int] | None:
         return None
 
 
+def resample(samples: np.ndarray, rate: int, target: int) -> np.ndarray:
+    """Changes the sample rate in the frequency domain. Fine for clips of a minute or so."""
+    size = round(len(samples) * target / rate)
+    if rate == target or not size:
+        return samples.astype(np.float32)
+    spectrum = np.fft.rfft(samples)
+    kept = np.zeros(size // 2 + 1, dtype=complex)
+    shared = min(len(kept), len(spectrum))
+    kept[:shared] = spectrum[:shared]
+    return (np.fft.irfft(kept, size) * size / len(samples)).astype(np.float32)
+
+
 def assess_audio(data: bytes) -> AudioQuality:
     decoded = read_wav(data)
     if decoded is None:

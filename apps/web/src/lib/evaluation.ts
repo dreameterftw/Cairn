@@ -13,11 +13,14 @@ export type EvalSet = {
   failures: { id: string; say: string; problem: string }[];
 };
 
+export type SpeechScore = { clips: number; word_error_rate: number; values_right: number; values_expected: number; wrong_values: number; median_seconds: number };
+export type SpeechRun = { about: string; model: string; languages: Record<string, SpeechScore> };
+
 export type EvalResults = {
   ran_at: string;
   machine: string;
   latency_ms: { requests: number; median: number; p95: number };
-  asr: null;
+  speech: Record<string, SpeechRun>;
   blind_rounds: { round: string; cases: number; values: Share; refusal: Refusal; parser: Parser }[];
   development: EvalSet;
   holdout: EvalSet;

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Empty, ErrorNote, Loading } from "../../components/states";
 import { ApiError, request } from "../../lib/api";
-import { percent, type EvalResults, type EvalSet } from "../../lib/evaluation";
+import { percent, type EvalResults, type EvalSet, type SpeechRun } from "../../lib/evaluation";
 import { useText } from "../../lib/prefs";
 
 type T = ReturnType<typeof useText>;
@@ -45,6 +45,24 @@ function Scores({ t, data }: { t: T; data: EvalResults }) {
   );
 }
 
+function Speech({ t, runs }: { t: T; runs: SpeechRun[] }) {
+  const rows = runs.flatMap((run) => Object.entries(run.languages).map(([lang, score]) => ({ about: run.about, lang, ...score })));
+  const names: Record<string, string> = { en: t("English", "अंग्रेज़ी"), hi: t("Hindi", "हिंदी"), hinglish: t("Hinglish", "हिंग्लिश") };
+  return (
+    <section className="mt-16">
+      <h2 className="text-3xl">{t("Speech recognition", "आवाज़ पहचान")}</h2>
+      {rows.length === 0 && <p className="mt-3">{t("Not run.", "नहीं चलाया गया।")}</p>}
+      {rows.length > 0 && (
+        <div className="table-wrap mt-6" tabIndex={0} role="region" aria-label={t("Speech recognition", "आवाज़ पहचान")}><table>
+          <thead><tr><th>{t("Voices", "आवाज़ें")}</th><th>{t("Language", "भाषा")}</th><th>{t("Word error rate", "शब्दों की ग़लती दर")}</th><th>{t("Values correct", "सही आँकड़े")}</th><th>{t("Wrong values", "ग़लत आँकड़े")}</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.about + r.lang}><td>{r.about}</td><td>{names[r.lang] ?? r.lang}</td><td>{percent(r.word_error_rate)}</td><td>{count(r.values_right, r.values_expected, r.values_right / r.values_expected)}</td><td>{r.wrong_values}</td></tr>)}</tbody>
+        </table></div>
+      )}
+      {rows.every((r) => r.lang === "en") && <p className="mt-4 max-w-prose font-semibold">{t("Hindi and Hinglish speech has not been measured yet. Computer voices are also easier to follow than people on a site.", "हिंदी और हिंग्लिश आवाज़ की जाँच अभी नहीं हुई। कंप्यूटर की आवाज़ समझना साइट पर लोगों को समझने से आसान भी होता है।")}</p>}
+    </section>
+  );
+}
+
 function Failures({ t, data }: { t: T; data: EvalResults }) {
   const rows = (["holdout", "development"] as const).flatMap((set) => data[set].failures.map((f) => ({ ...f, set })));
   return (
@@ -83,7 +101,6 @@ function Rounds({ t, data }: { t: T; data: EvalResults }) {
 
 function Results({ t, data }: { t: T; data: EvalResults }) {
   const facts = [
-    [t("Speech recognition (WER)", "आवाज़ पहचान (WER)"), t("Not run", "नहीं चलाया गया"), t("No recordings have been scored, so we claim no word error rate.", "किसी रिकॉर्डिंग की जाँच नहीं हुई, इसलिए हम कोई दर नहीं बताते।")],
     [t("Time per sentence", "प्रति वाक्य समय"), `${data.latency_ms.median} ms`, t(`Median. 95% finish within ${data.latency_ms.p95} ms. Excludes network and speech recognition.`, `माध्यिका। 95% वाक्य ${data.latency_ms.p95} ms में पूरे। नेटवर्क और आवाज़ पहचान शामिल नहीं।`)],
     [t("Paid services used", "सशुल्क सेवाएँ"), "0", t("This run used rules only. No language model was called.", "इस जाँच में केवल नियम चले। कोई भाषा मॉडल नहीं चला।")],
   ];
@@ -98,11 +115,12 @@ function Results({ t, data }: { t: T; data: EvalResults }) {
         "Development sentences were used to fix bugs, so their score proves little. The baseline takes the digits after a keyword and does not represent any product.",
         "विकास वाले वाक्यों से ग़लतियाँ सुधारी गईं, इसलिए उनका नतीजा ज़्यादा मायने नहीं रखता। सरल तरीका शब्द के बाद के अंक उठाता है, और किसी उत्पाद जैसा नहीं है।",
       )}</p>
-      <dl className="mt-14 grid gap-8 sm:grid-cols-3">
+      <dl className="mt-14 grid gap-8 sm:grid-cols-2">
         {facts.map(([name, value, note]) => (
           <div key={name}><dt className="font-semibold">{name}</dt><dd><span className="text-3xl font-bold">{value}</span><p className="mt-1 text-muted">{note}</p></dd></div>
         ))}
       </dl>
+      <Speech t={t} runs={Object.values(data.speech)} />
       <Failures t={t} data={data} />
       <Rounds t={t} data={data} />
       <p className="mt-10 text-sm text-muted">{t("Run on", "जाँच की तारीख़")} {data.ran_at.slice(0, 10)}, {data.machine}. <code>python eval/run_eval.py</code></p>

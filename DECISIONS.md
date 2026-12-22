@@ -36,3 +36,6 @@
 | 32 | The danger screen offers a 112 call before the report form | A report may wait hours for a reviewer, or for a connection |
 | 33 | Spelling rules are loose for Hindi loan words | Speech recognisers spell "filter" and "pressure" many ways |
 | 34 | Insights never show workers | The aim is to fix checklists and training, not to rank people |
+| 35 | Recordings go to Whisper as samples, read by our own WAV code | The bundled audio library was incompatible, so every real recording failed |
+| 36 | Whisper is given the task's field names, never numbers | It heard "width" as "with". Hinting numbers could invent values. Clips with no speech still gave no text |
+| 37 | Hindi scores need human recordings | The English voices on the dev machine garble Hindi |

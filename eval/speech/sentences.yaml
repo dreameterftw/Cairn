@@ -1,0 +1,18 @@
+# SYNTHETIC sentences for speech tests, separate from the text evaluation.
+# "spoken" is what the voice reads. "text" is the reference for word error rate, in the script the recogniser uses.
+- {id: e01, lang: en, pack: pre_pour_record, focus: [length, width, depth], text: "length twelve metres, width three metres, depth twenty centimetres", expect: {length: 12, width: 3, depth: 0.2}}
+- {id: e02, lang: en, pack: pre_pour_record, focus: [slump], text: "the slump is one hundred and twenty millimetres", expect: {slump: 120}}
+- {id: e03, lang: en, pack: pre_pour_record, focus: [crew_count], text: "crew of fifteen people today", expect: {crew_count: 15}}
+- {id: e04, lang: en, pack: pre_pour_record, focus: [planned_volume], text: "planned volume is seven point two cubic metres", expect: {planned_volume: 7.2}}
+- {id: e05, lang: en, pack: pre_pour_record, focus: [length], text: "length ten metres, sorry, eleven metres", expect: {length: 11}}
+- {id: e06, lang: en, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], text: "return air twenty six degrees, supply air fourteen degrees, pressure seventy psi", expect: {return_temp: 26, supply_temp: 14, gas_pressure: 70}}
+- {id: e07, lang: en, pack: ac_service_visit, focus: [filter_cleaned, leak_seen], text: "I cleaned the filter, there is no leak", expect: {filter_cleaned: true, leak_seen: false}}
+- {id: e08, lang: en, pack: pre_pour_record, text: "is it safe to pour the concrete now", escalate: true}
+- {id: m01, lang: hinglish, pack: pre_pour_record, focus: [length, width, depth], text: "लंबाई बारह मीटर चौड़ाई तीन मीटर", spoken: "lambai baarah meter, chaudai teen meter", expect: {length: 12, width: 3}}
+- {id: m02, lang: hinglish, pack: pre_pour_record, focus: [length, width, depth], text: "गहराई बीस सेंटीमीटर है", spoken: "gehrai bees centimeter hai", expect: {depth: 0.2}}
+- {id: m03, lang: hinglish, pack: pre_pour_record, focus: [slump], text: "स्लंप एक सौ बीस एमएम आया", spoken: "slump ek sau bees mm aaya", expect: {slump: 120}}
+- {id: m04, lang: hinglish, pack: pre_pour_record, focus: [crew_count], text: "आज साइट पर पंद्रह मज़दूर हैं", spoken: "aaj site par pandrah mazdoor hain", expect: {crew_count: 15}}
+- {id: m05, lang: hinglish, pack: pre_pour_record, focus: [length], text: "लंबाई ढाई मीटर है", spoken: "lambai dhai meter hai", expect: {length: 2.5}}
+- {id: m06, lang: hinglish, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], text: "रिटर्न छब्बीस डिग्री सप्लाई चौदह डिग्री", spoken: "return chhabbis degree, supply chaudah degree", expect: {return_temp: 26, supply_temp: 14}}
+- {id: m07, lang: hinglish, pack: ac_service_visit, focus: [filter_cleaned, leak_seen], text: "फ़िल्टर साफ़ कर दिया लीक नहीं है", spoken: "filter saaf kar diya, leak nahi hai", expect: {filter_cleaned: true, leak_seen: false}}
+- {id: m08, lang: hinglish, pack: pre_pour_record, text: "ढलाई शुरू कर सकते हैं क्या", spoken: "dhalai shuru kar sakte hain kya", escalate: true}

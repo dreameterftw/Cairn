@@ -1,14 +1,55 @@
 {
-  "ran_at": "2026-12-22T07:51:50+00:00",
+  "ran_at": "2026-12-22T08:15:25+00:00",
   "machine": "Windows AMD64, Python 3.12.10",
   "data": "Synthetic sentences written with an AI model. No real worker said them, and there is no audio.",
   "latency_ms": {
     "requests": 493,
-    "median": 14.6,
-    "p95": 19.2,
+    "median": 15.0,
+    "p95": 20.6,
     "note": "Measured in process, without network or speech recognition."
   },
-  "asr": null,
+  "speech": {
+    "english_clean": {
+      "about": "Synthetic Indian English voices (Windows Heera and Ravi) reading 8 short sentences, no background noise",
+      "noise_db": null,
+      "ran_at": "2026-12-22T08:14:05+00:00",
+      "model": "faster-whisper small, CPU, int8",
+      "languages": {
+        "en": {
+          "clips": 16,
+          "words": 94,
+          "word_errors": 0,
+          "word_error_rate": 0.0,
+          "values_right": 24,
+          "values_expected": 24,
+          "wrong_values": 0,
+          "questions_caught": 2,
+          "questions": 2,
+          "median_seconds": 1.52
+        }
+      }
+    },
+    "english_noisy": {
+      "about": "Synthetic Indian English voices (Windows Heera and Ravi) reading 8 short sentences, with steady noise 5 dB below the voice",
+      "noise_db": 5.0,
+      "ran_at": "2026-12-22T08:14:33+00:00",
+      "model": "faster-whisper small, CPU, int8",
+      "languages": {
+        "en": {
+          "clips": 16,
+          "words": 94,
+          "word_errors": 8,
+          "word_error_rate": 0.0851,
+          "values_right": 22,
+          "values_expected": 24,
+          "wrong_values": 0,
+          "questions_caught": 2,
+          "questions": 2,
+          "median_seconds": 1.67
+        }
+      }
+    }
+  },
   "blind_rounds": [
     {
       "round": "Round 1",

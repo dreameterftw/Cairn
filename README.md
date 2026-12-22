@@ -46,11 +46,12 @@ With Docker, run `docker compose up --build` and open http://localhost:8080.
 
 Of the 16 values it missed, 15 were left blank for the worker to fill in. One was recorded wrongly, and a vague length that should have stayed blank was filled in.
 
-No real workers were recorded, and speech recognition accuracy has **not been measured**. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
+No real workers were recorded, and Hindi speech has **not been measured yet**. English speech from computer voices gave 24 of 24 values, or 22 of 24 with loud steady noise. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
 
 ## What is not finished
 
-- **Speech recognition is off by default.** The mock recogniser knows only the bundled demo clips. faster-whisper and Sarvam adapters exist but have not been tested on real speech. IndicConformer is a stub.
+- **Hindi speech is unproven.** Whisper runs locally and works on English test voices. Hindi still needs testing with real speakers. The Sarvam adapter has not been tested, and IndicConformer is a stub.
+- **Speech recognition is off by default.** Without it, only the bundled demo clips are understood. See [how to turn it on](docs/DEPLOYMENT.md#real-speech-recognition).
 - **The optional language model** has been tested only with simulated replies.
 - **Some hazards told as plain statements are missed.** In our test, a worker's electric shock ("mujhe jhatka laga") was not flagged. The Danger button does not depend on wording.
 - **There are no user accounts.** Reviewers share one passcode, and anyone holding a record's link can open and edit that record.

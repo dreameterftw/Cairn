@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Cairn voice test</title>
+<style>
+  body { font: 18px/1.5 system-ui, "Nirmala UI", sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; background: #eae8e4; color: #2a2724; }
+  li { background: #f8f7f5; border-radius: 1rem; padding: 1rem 1.25rem; margin: .75rem 0; list-style: none; }
+  ul { padding: 0; } .text { font-size: 1.4rem; font-weight: 600; } .roman { color: #5e5851; }
+  button { font: inherit; font-weight: 600; padding: .6rem 1.2rem; border: 0; border-radius: .8rem; background: #f2a71b; margin-top: .6rem; cursor: pointer; }
+  button.on { background: #9d2b1c; color: #fff; } .done { margin-left: .8rem; } audio { display: block; margin-top: .6rem; }
+</style>
+<h1>Cairn voice test</h1>
+<p>Press Record and wait for the button to turn red. Say the sentence the way you normally would, then press Stop. Your recordings stay on this computer.</p>
+<p id="note" role="status"></p><ul id="list"></ul>
+<script>
+const note = document.getElementById("note"), list = document.getElementById("list");
+let live = null;
+
+function wav(chunks, rate) {
+  const n = chunks.reduce((a, c) => a + c.length, 0), v = new DataView(new ArrayBuffer(44 + n * 2));
+  const put = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  put(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); put(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44; for (const c of chunks) for (const s of c) { v.setInt16(o, Math.max(-1, Math.min(1, s)) * 32767, true); o += 2; }
+  return new Blob([v.buffer], { type: "audio/wav" });
+}
+async function start() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const ctx = new AudioContext({ sampleRate: 16000 }), chunks = [];
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob(["registerProcessor('tap', class extends AudioWorkletProcessor { process(i) { if (i[0][0]) this.port.postMessage(i[0][0].slice()); return true; } })"], { type: "text/javascript" })));
+  const tap = new AudioWorkletNode(ctx, "tap");
+  tap.port.onmessage = (e) => chunks.push(e.data);
+  ctx.createMediaStreamSource(stream).connect(tap);
+  return { stop: async () => { stream.getTracks().forEach((t) => t.stop()); await ctx.close(); return wav(chunks, ctx.sampleRate); } };
+}
+function row(s) {
+  const li = document.createElement("li"), text = document.createElement("div"), roman = document.createElement("div");
+  const button = document.createElement("button"), done = document.createElement("span"), player = document.createElement("audio");
+  text.className = "text"; text.textContent = s.text; roman.className = "roman"; roman.textContent = s.roman;
+  button.textContent = s.done ? "Record again" : "Record"; done.className = "done"; done.textContent = s.done ? "✓ Saved" : "";
+  player.controls = true; player.hidden = true;
+  button.onclick = async () => {
+    try {
+      if (live && live.id !== s.id) { note.textContent = "Stop the other recording first."; return; }
+      if (!live) { live = { id: s.id, ...(await start()) }; button.textContent = "Stop"; button.className = "on"; note.textContent = ""; return; }
+      const clip = await live.stop(); live = null; button.textContent = "Record again"; button.className = "";
+      const saved = await fetch("/" + s.id, { method: "POST", body: clip });
+      done.textContent = saved.ok ? "✓ Saved" : "Not saved. Try again.";
+      player.src = URL.createObjectURL(clip); player.hidden = false;
+    } catch (e) { live = null; button.textContent = "Record"; button.className = ""; note.textContent = "The microphone could not be used: " + e.message; }
+  };
+  li.append(text, roman, button, done, player); list.append(li);
+}
+fetch("/sentences").then((r) => r.json()).then((all) => all.forEach(row));
+</script>
+</html>
