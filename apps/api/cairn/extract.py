@@ -254,7 +254,8 @@ def extract(
     _read_numbers(text, pack, expected, mentions, blocked, result)
     _read_choices(text, pack, expected, mentions, result)
     _read_dates(text, pack, expected, mentions, result, today or date.today())
-    if not is_question and not text.rstrip().endswith("?"):
+    is_correction = starts_with_correction(text)  # "nahi, 14" is about an earlier value
+    if not is_question and not is_correction and not text.rstrip().endswith("?"):
         _read_free_text(text, pack, expected, result)
     return _question_disagreements(result)
 

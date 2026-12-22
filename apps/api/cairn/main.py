@@ -10,7 +10,7 @@ import yaml
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool as run
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from cairn import ocr
@@ -21,6 +21,7 @@ from cairn.draft import DraftError, draft_pack
 from cairn.models import Value
 from cairn.pack import PackReport, check_pack
 from cairn.photo import NotAPhoto
+from cairn.proof import build_proof
 from cairn.rehearse import Rehearsal, rehearse
 from cairn.review import Decision, EscalationItem, QueueItem, Reviews
 from cairn.service import AuditReport, CairnService, NotAllowed, PackSummary, SessionView
@@ -262,6 +263,14 @@ def _add_worker_routes(app: FastAPI, service: CairnService) -> None:
     @app.get("/sessions/{session_id}/dossier")
     def dossier(session_id: str) -> SessionView:
         return service.view(session_id)
+
+    @app.get("/sessions/{session_id}/proof")
+    def proof(session_id: str) -> Response:
+        """One file with the record, its events and photos. tools/verify_proof.py checks it offline."""
+        session, pack_source = service.store.load(session_id)
+        content = build_proof(session, pack_source, service.store.events(session_id), service.store)
+        headers = {"Content-Disposition": f'attachment; filename="cairn-{session.id}.zip"'}
+        return Response(content, media_type="application/zip", headers=headers)
 
     @app.get("/sessions/{session_id}/photos/{photo_id}")
     def photo_file(session_id: str, photo_id: str) -> FileResponse:

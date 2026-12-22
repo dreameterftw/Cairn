@@ -98,6 +98,7 @@ function RecordView({ session }: { session: Session }) {
           <div className="flex flex-wrap items-center gap-3">
             <RecordStatus status={session.record_status} />
             <Link className="btn btn-quiet" to={`/audit/${session.id}`}>{t("Audit trail", "ऑडिट ट्रेल")}</Link>
+            <a className="btn btn-quiet" href={api.proofUrl(session.id)} download>{t("Download proof file", "सबूत फ़ाइल डाउनलोड करें")}</a>
             <button className="btn btn-quiet" onClick={() => window.print()}>{t("Print report", "रिपोर्ट प्रिंट करें")}</button>
           </div>
         </div>

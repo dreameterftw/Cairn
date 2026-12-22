@@ -19,6 +19,7 @@ function AuditMark({ session }: { session: Session }) {
         <h2 className="text-xl">{t("Integrity code", "प्रमाण कोड")}</h2>
         <p className="mt-1 break-all font-mono text-sm">{session.audit_head}</p>
         <p className="mt-2 text-sm text-muted">{t("Scan to compare this printed code with the live audit trail. If the record is edited later, they will not match.", "इस छपे कोड को ऑडिट ट्रेल से मिलाने के लिए स्कैन करें। बाद में रिकॉर्ड बदला गया तो कोड नहीं मिलेगा।")}</p>
+        <a className="btn btn-quiet mt-3 print:hidden" href={api.proofUrl(session.id)} download>{t("Download proof file", "सबूत फ़ाइल डाउनलोड करें")}</a>
       </div>
     </section>
   );

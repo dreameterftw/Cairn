@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "${{ matrix.python }}", cache: pip, cache-dependency-path: apps/api/pyproject.toml }
       - run: pip install -e ".[dev]"
-      - run: ruff check . ../../eval
+      - run: ruff check . ../../eval ../../tools
       - run: mypy cairn
       - run: pytest -n auto -q
   web:
@@ -41,3 +41,16 @@ jobs:
       - run: npm run e2e
         working-directory: apps/web
         env: { PYTHON: python }
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - run: |
+          curl -fsS --retry 5 --retry-all-errors http://localhost:8080/ | grep -q Cairn
+          curl -fsS http://localhost:8080/evaluation | grep -q Cairn
+          curl -fsS http://localhost:8080/api/packs | grep -q pre_pour_record
+          curl -fsS http://localhost:8080/api/eval/results | grep -q holdout
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"pack_id":"pre_pour_record","synthetic":true}' http://localhost:8080/api/sessions
+      - if: failure()
+        run: docker compose logs

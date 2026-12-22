@@ -1,6 +1,56 @@
 # Cairn
+
 **Mark the path. Prove every step.**
 
-A voice-and-photo copilot for checklist field work, built for EY Techathon 7.0, Problem Statement 2. It guides a worker in Hindi, English or Hinglish, links each recorded fact to its proof, asks for missing evidence while they are still on site, and sends questions outside the worker's authority to an expert.
+Field reports often reach the office late, with missing values and misheard numbers. Cairn walks a worker through a checklist by voice and photo, in Hindi, English or Hinglish. It asks for whatever is missing while the worker is still on site, and links every fact to the words or photo behind it. Questions the worker's record should not settle go to a named expert role.
 
-Work in progress. See [CLAUDE.md](CLAUDE.md) for layout and commands, and [DECISIONS.md](DECISIONS.md) for design choices.
+Built for EY Techathon 7.0, Problem Statement 2. It is a prototype, and all example data is synthetic.
+
+## Try it
+
+You need Python 3.11+ and Node 22+. Run these in two terminals:
+
+```bash
+cd apps/api && python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"     # macOS, Linux: .venv/bin/python
+.venv/Scripts/python -m uvicorn cairn.server:app
+```
+```bash
+cd apps/web && npm install && npm run dev
+```
+
+Open http://localhost:5173. The **Stress lab** replays five hard conditions through the real engine.
+
+With Docker, run `docker compose up --build` and open http://localhost:8080.
+
+## What it does
+
+- **Understands everyday speech.** "Lambai dhai meter, nahi, teen meter" records 3 m and keeps the corrected 2.5 m in the history.
+- **Checks on the spot.** It reads numbers back, rejects blurred photos, and points out reused photos and values that disagree.
+- **Knows its limits.** It answers no questions. Safety, engineering, medical, legal and money questions go to a person.
+- **Works offline.** Actions wait on the phone and are sent once the connection returns.
+- **Shows its proof.** Reviewers see each value beside its source. Every change is in a hash-chained audit trail, and a record can be exported and [checked offline](tools/verify_proof.py).
+- **Adapts without code.** Each task is a YAML pack. Pack Studio drafts one from a pasted checklist and rehearses it.
+
+## Measured results
+
+| On 60 unseen synthetic sentences | Result |
+|---|---|
+| Values recorded correctly | 65 of 76 (86%) |
+| Wrong or invented values | 2 |
+| Contradictions found | 5 of 5 |
+| Expert questions caught | 9 of 10 |
+| Harmless remarks also sent to an expert | 4 of 8 |
+
+No real workers were recorded, and speech recognition accuracy has **not been measured**. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
+
+## What is not finished
+
+- **Speech recognition is off by default.** The mock recogniser knows only the bundled demo clips. faster-whisper and Sarvam adapters exist but have not been tested on real speech. IndicConformer is a stub.
+- **The optional language model** has been tested only with simulated replies.
+- **Hazards described in plain statements can be missed.** "The props are bending" was not escalated in our test.
+- **There are no user accounts.** Reviewers share one passcode, and anyone holding a record's link can open and edit that record.
+
+## Documents
+
+[Design brief](docs/DESIGN_BRIEF.md) · [Architecture](docs/ARCHITECTURE.md) · [Authority](docs/AUTHORITY.md) · [Data](docs/DATA_MINIMISATION.md) · [Cost](docs/COST.md) · [Competitors](docs/COMPETITORS.md) · [Deployment](docs/DEPLOYMENT.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Decisions](DECISIONS.md)

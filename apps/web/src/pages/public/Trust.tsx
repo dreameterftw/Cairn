@@ -28,7 +28,7 @@ export default function Trust() {
         <p>Speech recognition makes mistakes, especially with noise and mixed languages. That is why every number is read back.</p>
         <p>The audit chain shows edits made after a report was printed or exported. Someone with full control of the server could rebuild the chain, so the printed code matters.</p>
         <p>Missing photo date or location is shown as unknown. Many apps remove it, so its absence proves nothing.</p>
-        <p>The authority guard matches known phrases. Unusual wording can get past it, and the evaluation page lists the misses we found. If it does, Cairn still has no way to give an approval.</p>
+        <p>Anything that sounds like a question goes to a person, so some harmless questions are forwarded too. A request worded as a plain statement can still slip past, and the evaluation page lists the misses we found. Even then, Cairn has no way to give an approval.</p>
       </Section>
       <Section title={t("Models and training data", "मॉडल और प्रशिक्षण डेटा")}>
         <p>We trained no models and used no scraped data. All examples and test sentences are synthetic and labelled that way.</p>

@@ -58,10 +58,15 @@ class SessionMissing(Exception):
 NewEvent = tuple[str, dict]
 
 
+def recorded_content(session: Session) -> dict:
+    """The part of a session that is evidence, covered by the fingerprint."""
+    keep = {"facts", "photos", "tickets", "status", "comments", "turns"}
+    return session.model_dump(mode="json", include=keep)
+
+
 def state_digest(session: Session) -> str:
     """Fingerprint of the recorded content, stored in every event."""
-    keep = {"facts", "photos", "tickets", "status", "comments", "turns"}
-    return digest(session.model_dump(mode="json", include=keep))
+    return digest(recorded_content(session))
 
 
 def _event(row: EventRow) -> Event:

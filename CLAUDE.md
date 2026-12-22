@@ -7,13 +7,15 @@ Voice-and-photo copilot for checklist field work. It loads a task pack, links ev
 - `apps/web`: React + Vite PWA (public site, worker app, reviewer console, Pack Studio)
 - `packs/`: task packs (YAML). All task knowledge lives here
 - `eval/`: synthetic fixtures and the evaluation runner
+- `tools/verify_proof.py`: offline checker for exported proof files. Shares no code with the API
+- `docs/`: architecture, authority, data, cost, competitors, demo script
 - `DECISIONS.md`: why things are the way they are. Update it when a choice changes
 
 ## Commands
 API (from `apps/api`, venv in `.venv`):
 - `python -m pip install -e ".[dev]"`
 - `uvicorn cairn.server:app --reload`
-- `pytest -n 4 -q`, `ruff check . ../../eval`, `python -m mypy cairn`
+- `pytest -n 4 -q`, `ruff check . ../../eval ../../tools`, `python -m mypy cairn`
 
 Web (from `apps/web`):
 - `npm install`, `npm run dev` (proxies `/api` to port 8000)

@@ -80,5 +80,6 @@ export const api = {
     postJson<Session>("/sessions", body),
   submit: (id: string, acknowledge_gaps: boolean) => postJson<Session>(`/sessions/${id}/submit`, { acknowledge_gaps }),
   photoUrl: (sessionId: string, photoId: string) => `${API}/sessions/${sessionId}/photos/${photoId}`,
+  proofUrl: (sessionId: string) => `${API}/sessions/${sessionId}/proof`,
   audioUrl: (sessionId: string, turnId: string) => `${API}/sessions/${sessionId}/audio/${turnId}`,
 };

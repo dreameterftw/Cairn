@@ -59,3 +59,11 @@ test("expert queue and printed dossier", async ({ page, request }) => {
   await expect(page.getByAltText("QR code to verify this report")).toBeVisible();
   await page.screenshot({ path: "test-results/shots/print.png", fullPage: true });
 });
+
+test("proof file downloads from the record", async ({ page, request }) => {
+  const id = await submitted(request);
+  await page.goto(`/review/${id}`);
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download proof file" }).first().click();
+  expect((await download).suggestedFilename()).toBe(`cairn-${id}.zip`);
+});

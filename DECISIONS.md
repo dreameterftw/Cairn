@@ -8,7 +8,7 @@
 | 4 | Reviewer access uses one passcode from the environment. Session IDs are unguessable | Lightest protection that is honest for a prototype. Not a replacement for user accounts |
 | 5 | The audit chain is described as tamper-evident against a printed or exported hash | Whoever controls the database could rebuild the whole chain |
 | 6 | `rollup` is replaced by its official WASM build | Windows Application Control blocks the unsigned native file on the dev machine. Works everywhere |
-| 7 | Playwright uses 3 workers | More workers made page loads hang on the dev machine
+| 7 | Playwright uses 3 workers | More workers made page loads hang on the dev machine |
 | 8 | The comparison credits competitors | Sitemate documents confidence flags, human-only fields and an audit trail, so claiming nobody does this would be false |
 | 9 | API supports Python 3.11 and 3.12 | 3.12 locally, both tested in CI |
 | 10 | Trust, issues and statuses are recomputed on every read, never stored | A stored verdict could go stale or be edited. Pure functions are easy to test |
@@ -27,3 +27,8 @@
 | 23 | The OCR extra holds OpenCV below version 5 | RapidOCR pulls in opencv-python 5, which has no face detector and broke the server |
 | 24 | Offline work is stored on the phone and judged only by the server later | Two copies of the rules, one in the browser, could disagree |
 | 25 | Browser tests also run in CI, without retries | Local connections on the dev machine stall at random, so CI gives the dependable result |
+| 26 | Anything shaped like a question goes to a person | Phrase lists caught only 36% of expert questions in the second blind round. The cost is more harmless questions forwarded |
+| 27 | A separate AI agent wrote the final held-out sentences | Sentences written by the engine's author had leaked into the rules |
+| 28 | Failures from the final blind run are published, not fixed | Fixing them would make the published scores describe a different engine |
+| 29 | The offline verifier shares no code with the API | A shared bug would otherwise hide itself |
+| 30 | Hugging Face Spaces is not used | Docker Spaces now need a paid plan |

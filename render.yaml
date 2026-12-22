@@ -1,0 +1,13 @@
+# Render blueprint for the API. Free instances sleep when idle and lose their disk on restart.
+services:
+  - type: web
+    name: cairn-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - { key: ASR_PROVIDER, value: mock }
+      - { key: REVIEWER_PASSCODE, generateValue: true }
+      - { key: CORS_ORIGINS, sync: false }

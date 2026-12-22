@@ -117,6 +117,11 @@ def test_correction_that_repeats_the_field_word(pour: Pack):
     assert not found.questions
 
 
+def test_correction_is_never_stored_as_free_text(pour: Pack):
+    found = extract("nahi, 14", pour, ["location"])
+    assert not found.candidates
+
+
 def test_distant_negation_is_asked_about(ac: Pack):
     found = extract("filter dho diya paani kahin se bhi nahi tapak raha", ac, [])
     assert [(q.field, q.kind) for q in found.questions] == [("filter_cleaned", "ambiguous")]
