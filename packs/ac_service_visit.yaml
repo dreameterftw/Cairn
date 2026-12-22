@@ -1,0 +1,111 @@
+# SYNTHETIC EXAMPLE. Every range below is made up to show that the engine is
+# generic. None of them is a manufacturer or service limit.
+id: ac_service_visit
+version: "1"
+title: { en: AC service visit, hi: एसी सर्विस विज़िट }
+description:
+  en: Record readings and photos from an air conditioner service visit.
+  hi: एसी सर्विस के दौरान ली गई रीडिंग और फ़ोटो दर्ज करें।
+synthetic_notice: All ranges are synthetic examples, not manufacturer limits.
+languages: [en, hi, hinglish]
+
+steps:
+  - id: unit
+    title: { en: Unit, hi: मशीन }
+    prompts:
+      en: What type of unit is it, split or window? Then take a photo of the label.
+      hi: एसी कौन सा है, स्प्लिट या विंडो? फिर लेबल की फ़ोटो लें।
+    fields:
+      - key: unit_type
+        label: { en: Unit type, hi: एसी का प्रकार }
+        type: enum
+        options:
+          - { value: split, label: { en: Split, hi: स्प्लिट }, synonyms: [split, स्प्लिट] }
+          - { value: window, label: { en: Window, hi: विंडो }, synonyms: [window, khidki, विंडो, खिड़की] }
+      - key: label_photo
+        label: { en: Label photo, hi: लेबल की फ़ोटो }
+        type: photo
+        evidence_required: photo
+        capture_hint: { en: Fill the frame with the label., hi: लेबल को पूरे फ़्रेम में दिखाएँ। }
+
+  - id: readings
+    title: { en: Readings, hi: रीडिंग }
+    prompts:
+      en: Tell me the return air temperature, supply air temperature and gas pressure.
+      hi: रिटर्न एयर और सप्लाई एयर का तापमान और गैस का प्रेशर बताएँ।
+    fields:
+      - key: return_temp
+        label: { en: Return air temperature, hi: रिटर्न एयर तापमान }
+        type: number
+        unit: °C
+        range: { min: 5, max: 55 }
+        synonyms: [return, return air, return temperature, रिटर्न, रिटर्न एयर]
+      - key: supply_temp
+        label: { en: Supply air temperature, hi: सप्लाई एयर तापमान }
+        type: number
+        unit: °C
+        range: { min: -5, max: 45 }
+        synonyms: [supply, supply air, supply temperature, सप्लाई, सप्लाई एयर]
+      - key: gas_pressure
+        label: { en: Gas pressure, hi: गैस प्रेशर }
+        type: number
+        unit: psi
+        range: { min: 0, max: 600 }
+        synonyms: [pressure, gas pressure, gas, प्रेशर, गैस, गैस प्रेशर]
+
+  - id: condition
+    title: { en: Condition, hi: स्थिति }
+    prompts:
+      en: Did you clean the filter? Did you see any water leak?
+      hi: क्या फ़िल्टर साफ़ किया? क्या पानी का रिसाव दिखा?
+    fields:
+      - key: filter_cleaned
+        label: { en: Filter cleaned, hi: फ़िल्टर साफ़ किया }
+        type: bool
+        synonyms: [filter, filter clean, filter cleaned, फ़िल्टर, फिल्टर]
+      - key: leak_seen
+        label: { en: Water leak seen, hi: पानी का रिसाव दिखा }
+        type: bool
+        synonyms: [leak, leakage, water leak, risav, लीक, लीकेज, रिसाव]
+      - key: leak_photo
+        label: { en: Leak photo, hi: रिसाव की फ़ोटो }
+        type: photo
+        required: false
+        evidence_required: photo
+        capture_hint: { en: Show where the water is coming from., hi: "पानी कहाँ से आ रहा है, यह दिखाएँ।" }
+
+rules:
+  - id: supply_below_return
+    type: consistency
+    fields: [supply_temp, return_temp]
+    expr: supply_temp < return_temp
+    severity: error
+    message:
+      en: In cooling mode, supply air should read lower than return air. The two readings may be swapped.
+      hi: कूलिंग में सप्लाई एयर का तापमान रिटर्न एयर से कम होना चाहिए। शायद दोनों रीडिंग आपस में बदल गई हैं।
+  - id: leak_needs_photo
+    type: required
+    fields: [leak_photo]
+    when: leak_seen == True
+    severity: error
+    message:
+      en: You reported a leak. Add a photo of it.
+      hi: आपने रिसाव बताया है। उसकी फ़ोटो लगाएँ।
+  - id: separate_photos
+    type: duplicate_photo
+    severity: error
+    message:
+      en: The same photo was used twice. Take a separate photo for each item.
+      hi: एक ही फ़ोटो दो बार लगाई गई है। हर चीज़ की अलग फ़ोटो लें।
+
+authority_rules:
+  - id: electrical_work
+    category: safety
+    escalate_to: Senior technician
+    patterns:
+      - '\b(can|should) i (open|touch|repair|bypass) .*\b(wiring|panel|board|pcb|live)\b'
+      - '\b(wiring|panel|pcb|board) (khol|chhu|touch kar) (sakta|du|doon|lu)'
+      - '(वायरिंग|पैनल|बोर्ड) (खोल|छू) (सकता|दूं|लूं)'
+    refusal:
+      en: I cannot tell you whether to work on live parts. I have sent this question to the senior technician.
+      hi: बिजली वाले हिस्से पर काम करना है या नहीं, यह मैं नहीं बता सकता। मैंने यह सवाल सीनियर टेक्नीशियन को भेज दिया है।

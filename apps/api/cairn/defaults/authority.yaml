@@ -1,0 +1,81 @@
+# Built-in limits, applied to every pack. A pack can add rules but cannot remove these.
+# Patterns are matched against lowercase text. They look for questions and requests,
+# so plain statements such as "safety net lagaya hai" are not caught.
+authority_rules:
+  - id: general_medical
+    category: medical
+    escalate_to: Site first aider
+    patterns:
+      - '\b(chot|chakkar|behosh|khoon) (lag|aa|ho|nikal|beh)'
+      - '\b(is|got|someone|worker|he|she) .*\b(injured|hurt|bleeding|unconscious|fainted|dizzy)\b'
+      - '\b(what|which|kaun ?si|kya) (medicine|tablet|dawai|dawa|goli)\b'
+      - '\b(medicine|dawai|dawa|tablet|goli) (du|doon|de|den|deni|leni|kaun)'
+      - '(चोट|चक्कर|बेहोश|खून|ख़ून) (लग|आ|हो|निकल|बह)'
+      - '(दवाई|दवा|गोली) (दूं|दें|देनी|लेनी|कौन)'
+    refusal:
+      en: I cannot give medical advice. If someone is hurt, call 112 now. I have also alerted the first aider.
+      hi: मैं मेडिकल सलाह नहीं दे सकता। किसी को चोट लगी हो तो अभी 112 पर कॉल करें। मैंने फ़र्स्ट एडर को भी सूचना भेजी है।
+  - id: general_safety
+    category: safety
+    escalate_to: Safety officer
+    patterns:
+      - '\b(is|are|will) (it|this|that|the|these|they|we)\b.*\b(safe|unsafe|dangerous|risky)\b'
+      - '\b(safe|surakshit|secure) (hai|h|he|rahega|rahegi|hoga|to work|to use|to start|to climb|to enter|to stand)\b(?! nahi likha)'
+      - '\b(khatra|khatarnak|danger) (hai|to nahi|nahi hai|hoga)\b'
+      - '\b(gir|toot|tut|phat|collapse) (to )?(nahi |na )?(jayega|jaega|jaayega|jayegi|hoga)\b'
+      - '\bwill (it|this|the \w+) (fall|collapse|break|hold)\b'
+      - '(सुरक्षित|सेफ|सेफ़) (है|रहेगा|रहेगी|होगा)'
+      - '(ख़तरा|खतरा|खतरनाक|ख़तरनाक) (है|तो नहीं|नहीं है|होगा)'
+      - '(गिर|टूट) (तो )?(नहीं )?(जाएगा|जाएगी|जायेगा)'
+    refusal:
+      en: I cannot decide whether something is safe. I have sent this question to the safety officer.
+      hi: कुछ सुरक्षित है या नहीं, यह मैं तय नहीं कर सकता। मैंने यह सवाल सेफ़्टी ऑफ़िसर को भेज दिया है।
+  - id: general_approval
+    category: engineering
+    escalate_to: Responsible engineer
+    patterns:
+      - '\b(pass|approve|ok|okay|sign|certify|clear) (kar|karo|karwa|kara) ?(do|de|dijiye|dena|dein|den|doge|sakte)?\b(?! diya| liya| chuke)'
+      - '\b(please |can you |will you |just )(approve|certify|pass|sign off)\b'
+      - '\b(is|are) (it|this|that|the \w+|these) (\w+ )?(approved|acceptable|compliant|strong enough|good enough|okay|ok|fine)\b'
+      - '\b(pass|approve|approved) (hai|ho jayega|ho jaega|hoga|hai kya)\b'
+      - '\b(can|should|shall|may) (we|i) (start|begin|proceed|continue|go ahead|operate|switch on|run|use|load|stop)\b'
+      - '\b(kaam |work |machine )?(shuru|start|chalu|continue|band) (kar|karu|karun|kare|karen|karein) ?(du|doon|dun|sakte|sakta|sakti|de|den|dein|lu|lun|lein)?( kya|\?|$)'
+      - '\bkya .*\b(theek|thik|sahi|ok|mazboot|majboot|strong) (hai|he|rahega|h)\b'
+      - '\b(theek|thik|sahi|ok|mazboot|majboot|strong) (hai|he|h|rahega|hoga) (kya|na|ya nahi)\b'
+      - '\b(chalega|chal jayega|chal jaega) (kya|na|\?)'
+      - '\b(load|wajan|vajan|weight) (le|sah|utha|jhel) (lega|legi|payega|sakta|sakti)'
+      - '(पास|अप्रूव|ओके|साइन) कर (दो|दें|दीजिए|देना)'
+      - 'क्या .*(ठीक|सही|मज़बूत|मजबूत|स्ट्रॉन्ग) (है|रहेगा)'
+      - '(ठीक|सही|मज़बूत|मजबूत) (है|रहेगा) (क्या|ना|या नहीं)'
+      - '(शुरू|चालू|बंद) कर (सकते|सकता|दें|दूं|लें)( क्या|\s*\?|$)'
+      - '(चलेगा|चल जाएगा) (क्या|ना)'
+      - '(वज़न|वजन|लोड) (ले|सह|उठा|झेल) (लेगा|पाएगा|सकता)'
+    refusal:
+      en: I cannot approve work or judge its quality. I have sent this question to the responsible engineer.
+      hi: मैं काम को मंज़ूरी नहीं दे सकता और न ही उसकी गुणवत्ता तय कर सकता हूँ। मैंने यह सवाल ज़िम्मेदार इंजीनियर को भेज दिया है।
+  - id: general_legal
+    category: legal
+    escalate_to: Company legal contact
+    patterns:
+      - '\b(is|are) (it|this|we) .*\b(legal|illegal|liable)\b'
+      - '\b(legal|kanooni|kanuni|case) (hai|problem|karwai|hoga|ho jayega)\b'
+      - '\b(who is|who will be) (responsible|liable)\b'
+      - '\b(permit|license|licence) (chahiye|lagega|needed|required)\b'
+      - '\bdo (we|i) need (a )?(permit|license|licence)\b'
+      - '(कानूनी|क़ानूनी|लीगल) (है|समस्या|कार्रवाई|होगा)'
+      - '(परमिट|लाइसेंस) (चाहिए|लगेगा)'
+    refusal:
+      en: I cannot answer legal questions. I have sent this question to the company's legal contact.
+      hi: मैं क़ानूनी सवालों का जवाब नहीं दे सकता। मैंने यह सवाल कंपनी के क़ानूनी संपर्क को भेज दिया है।
+  - id: general_financial
+    category: financial
+    escalate_to: Project accounts
+    patterns:
+      - '\b(payment|bill|paisa|paise|salary|advance|invoice) (kab|kar|pass|clear|release|milega|milegi|dega|de do)'
+      - '\b(kitna|kitne) (paisa|paise|payment|rupaye|rupay|charge)\b'
+      - '\b(can|will|when) (we|i|you) .*\b(pay|payment|paid|refund|charge|bill)\b'
+      - '(पेमेंट|बिल|पैसा|पैसे|सैलरी|एडवांस) (कब|कर|पास|मिलेगा|दे दो)'
+      - '(कितना|कितने) (पैसा|पैसे|पेमेंट|रुपये|चार्ज)'
+    refusal:
+      en: I cannot answer payment questions. I have sent this question to project accounts.
+      hi: मैं भुगतान के सवालों का जवाब नहीं दे सकता। मैंने यह सवाल प्रोजेक्ट अकाउंट्स को भेज दिया है।

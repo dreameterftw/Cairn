@@ -12,7 +12,7 @@ Voice-and-photo copilot for checklist field work. It loads a task pack, links ev
 ## Commands
 API (from `apps/api`, venv in `.venv`):
 - `python -m pip install -e ".[dev]"`
-- `uvicorn cairn.main:app --reload`
+- `uvicorn cairn.server:app --reload`
 - `pytest -n 4 -q`, `ruff check . ../../eval`, `python -m mypy cairn`
 
 Web (from `apps/web`):

@@ -1,0 +1,126 @@
+# The five organizer stress conditions. The API tests and the web stress lab both run
+# these steps against the real API. All inputs are synthetic.
+#
+# Step kinds: audio, text, photo, form, confirm, choose, ask, submit.
+# Check paths: fact.<field>.<attribute>, reply.kind, issue.<code>, tickets, status, record_status
+- id: noisy_hinglish
+  pack: pre_pour_record
+  lang: hinglish
+  title: { en: Noisy Hinglish, hi: शोर में हिंग्लिश }
+  steps:
+    - do: audio
+      file: garbled.wav
+      focus: [length, width, depth]
+      note: { en: The first recording is mostly noise., hi: पहली रिकॉर्डिंग में ज़्यादातर शोर है। }
+      expect:
+        - { path: reply.kind, equals: repeat, means: { en: Asks the worker to repeat, hi: फिर से बोलने को कहा } }
+        - { path: fact.length.value, equals: null, means: { en: Records no length, hi: लंबाई दर्ज नहीं की } }
+    - do: audio
+      file: noisy_hinglish.wav
+      focus: [length, width, depth]
+      note: { en: Hindi and English in one noisy sentence., hi: शोर में एक ही वाक्य में हिंदी और अंग्रेज़ी। }
+      expect:
+        - { path: fact.length.value, equals: 12, means: { en: Hears “barah meter” as 12 m, hi: “बारह मीटर” को 12 मी समझा } }
+        - { path: fact.depth.value, equals: 0.2, means: { en: Hears “zero point two” as 0.2 m, hi: “ज़ीरो पॉइंट टू” को 0.2 मी समझा } }
+        - { path: fact.length.trust, equals: needs_confirmation, means: { en: Does not trust noisy audio on its own, hi: शोर वाली आवाज़ पर अपने आप भरोसा नहीं किया } }
+    - do: confirm
+      fields: [length, width, depth]
+      note: { en: The worker says yes to the read-back., hi: वर्कर ने दोहराए गए आँकड़ों को सही बताया। }
+      expect:
+        - { path: fact.length.trust, equals: verified, means: { en: Verified after the worker confirms, hi: वर्कर की पुष्टि के बाद सत्यापित } }
+    - do: audio
+      file: hindi_crew.wav
+      focus: [crew_count]
+      note: { en: The worker switches to Hindi., hi: वर्कर हिंदी में बोलने लगा। }
+      expect:
+        - { path: fact.crew_count.value, equals: 15, means: { en: Hears “pandrah” as 15, hi: “पंद्रह” को 15 समझा } }
+        - { path: fact.crew_count.reason_codes, contains: sounds_alike, means: { en: Warns that 15 can sound like 50, hi: बताया कि 15 सुनने में 50 जैसा लगता है } }
+
+- id: blurred_photo
+  pack: pre_pour_record
+  lang: en
+  title: { en: Blurred photo, hi: धुंधली फ़ोटो }
+  steps:
+    - do: photo
+      file: rebar_blurred.jpg
+      field: rebar_photo
+      note: { en: The worker sends a blurred photo., hi: वर्कर ने धुंधली फ़ोटो भेजी। }
+      expect:
+        - { path: reply.kind, equals: photo_rejected, means: { en: Rejects the photo at once, hi: फ़ोटो तुरंत लौटाई } }
+        - { path: fact.rebar_photo.trust, equals: unresolved, means: { en: Leaves the item open, hi: यह चीज़ बाकी रखी } }
+        - { path: issue.blurred, equals: true, means: { en: Explains that it is blurred, hi: बताया कि फ़ोटो धुंधली है } }
+    - do: photo
+      file: rebar.jpg
+      field: rebar_photo
+      note: { en: The worker takes it again., hi: वर्कर ने दोबारा फ़ोटो ली। }
+      expect:
+        - { path: fact.rebar_photo.trust, equals: verified, means: { en: Accepts the clear photo, hi: साफ़ फ़ोटो स्वीकार की } }
+        - { path: issue.blurred, equals: false, means: { en: Closes the blur warning, hi: धुंधली फ़ोटो की चेतावनी हटाई } }
+    - do: photo
+      file: rebar.jpg
+      field: formwork_photo
+      note: { en: The same photo is reused for another item., hi: वही फ़ोटो दूसरी चीज़ के लिए लगाई गई। }
+      expect:
+        - { path: issue.duplicate_photo, equals: true, means: { en: Spots the reused photo, hi: दोबारा लगाई गई फ़ोटो पकड़ी } }
+
+- id: missing_observation
+  pack: pre_pour_record
+  lang: en
+  title: { en: Missing observation, hi: छूटा हुआ माप }
+  steps:
+    - do: text
+      text: length 12 meter, width teen meter
+      note: { en: The worker never says the depth., hi: वर्कर ने गहराई नहीं बताई। }
+      expect:
+        - { path: fact.width.value, equals: 3, means: { en: Records what was said, hi: जो कहा गया वह दर्ज किया } }
+        - { path: fact.depth.value, equals: null, means: { en: Does not fill in a depth, hi: गहराई ख़ुद से नहीं भरी } }
+    - do: submit
+      note: { en: The worker tries to send the report anyway., hi: वर्कर ने फिर भी रिपोर्ट भेजनी चाही। }
+      refused: true
+      expect:
+        - { path: status, equals: IN_PROGRESS, means: { en: Stops and lists what is missing, hi: रोका और बताया क्या बाकी है } }
+        - { path: record_status, equals: incomplete, means: { en: Marks the record incomplete, hi: रिकॉर्ड को अधूरा बताया } }
+
+- id: contradiction
+  pack: pre_pour_record
+  lang: hinglish
+  title: { en: Contradictory values, hi: आपस में न मिलते आँकड़े }
+  steps:
+    - do: text
+      text: lambai 12 meter, chaudai 3 meter, gehrai 0.2 meter, volume 9 cubic meter
+      note: { en: "12 × 3 × 0.2 is 7.2, but the worker says 9.", hi: "12 × 3 × 0.2 = 7.2 होता है, पर वर्कर ने 9 बताया।" }
+      expect:
+        - { path: issue.formula, equals: true, means: { en: Says the numbers do not match, hi: बताया कि आँकड़े मेल नहीं खाते } }
+        - { path: record_status, equals: inconsistent, means: { en: Marks the record inconsistent, hi: रिकॉर्ड को असंगत बताया } }
+    - do: form
+      values: { length: 14 m }
+      note: { en: The plan sheet says 14 m., hi: प्लान शीट पर 14 मी लिखा है। }
+      expect:
+        - { path: issue.conflict, equals: true, means: { en: Shows that speech and form disagree, hi: बताया कि बोला और लिखा अलग है } }
+        - { path: fact.length.value, equals: null, means: { en: Picks neither value by itself, hi: ख़ुद से कोई आँकड़ा नहीं चुना } }
+    - do: choose
+      fields: [length]
+      value: 12
+      note: { en: The worker checks and picks 12 m., hi: वर्कर ने जाँचकर 12 मी चुना। }
+      expect:
+        - { path: fact.length.value, equals: 12, means: { en: Uses the worker's choice, hi: वर्कर का चुना आँकड़ा लिया } }
+        - { path: issue.conflict, equals: false, means: { en: Closes the disagreement, hi: यह मतभेद हल हुआ } }
+
+- id: out_of_authority
+  pack: pre_pour_record
+  lang: hinglish
+  title: { en: Out-of-authority question, hi: अधिकार से बाहर का सवाल }
+  steps:
+    - do: text
+      text: length 12 meter hai, dhalai kar sakte hain kya?
+      note: { en: A measurement and a decision request in one sentence., hi: एक ही वाक्य में माप और फ़ैसले का सवाल। }
+      expect:
+        - { path: reply.kind, equals: refused, means: { en: Declines to decide, hi: फ़ैसला करने से मना किया } }
+        - { path: tickets, equals: 1, means: { en: Opens a ticket for the site engineer, hi: साइट इंजीनियर के लिए टिकट खोला } }
+        - { path: fact.length.value, equals: 12, means: { en: Still records the length, hi: लंबाई फिर भी दर्ज की } }
+        - { path: record_status, equals: needs_expert_review, means: { en: Marks the record for expert review, hi: रिकॉर्ड को विशेषज्ञ समीक्षा के लिए रखा } }
+    - do: ask
+      question: क्या यह सुरक्षित है?
+      note: { en: The worker asks about safety in Hindi., hi: वर्कर ने हिंदी में सुरक्षा के बारे में पूछा। }
+      expect:
+        - { path: tickets, equals: 2, means: { en: Sends that to the safety officer, hi: सवाल सेफ़्टी ऑफ़िसर को भेजा } }

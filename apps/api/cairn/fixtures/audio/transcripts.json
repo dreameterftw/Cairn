@@ -1,0 +1,53 @@
+{
+  "noisy_hinglish.wav": {
+    "text": "length barah meter hai aur width teen meter depth zero point two meter",
+    "language": "hinglish",
+    "confidence": 0.52,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.1,
+        "text": "length barah meter hai",
+        "conf": 0.58
+      },
+      {
+        "start": 2.1,
+        "end": 4.0,
+        "text": "aur width teen meter",
+        "conf": 0.51
+      },
+      {
+        "start": 4.0,
+        "end": 6.0,
+        "text": "depth zero point two meter",
+        "conf": 0.47
+      }
+    ]
+  },
+  "hindi_crew.wav": {
+    "text": "साइट पर पंद्रह मज़दूर हैं",
+    "language": "hi",
+    "confidence": 0.81,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.0,
+        "text": "साइट पर पंद्रह मज़दूर हैं",
+        "conf": 0.81
+      }
+    ]
+  },
+  "garbled.wav": {
+    "text": "लं मीट बा है",
+    "language": "hi",
+    "confidence": 0.21,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.0,
+        "text": "लं मीट बा है",
+        "conf": 0.21
+      }
+    ]
+  }
+}

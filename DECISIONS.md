@@ -11,3 +11,12 @@
 | 7 | Playwright uses 3 workers | At the default worker count, page loads hung on the dev machine. 2 to 4 were reliable |
 | 8 | The comparison credits competitors | Sitemate documents confidence flags, human-only fields and an audit trail, so claiming nobody does this would be false |
 | 9 | API supports Python 3.11 and 3.12 | 3.12 locally, both tested in CI |
+| 10 | Trust, issues and statuses are recomputed on every read, never stored | A stored verdict could go stale or be edited. Pure functions are easy to test |
+| 11 | A new value without "nahi" or the Fix button conflicts with the old one | Silent overwriting would hide a repeated measurement that disagrees |
+| 12 | "Kal" is always asked about | It means both yesterday and tomorrow |
+| 13 | A missing photo or value can be sent only after the worker acknowledges the gaps | People do have to leave a site. The gap stays visible to the reviewer |
+| 14 | "Ask the expert" forwards every question | Cairn is not a question-answering bot, so an unmatched question must not get an answer |
+| 15 | The optional model returns quotes, not values | Our parser reads the value from the quote, so a model cannot introduce a number |
+| 16 | Each session stores the pack it started with | Editing a pack must not change old records |
+| 17 | Demo sessions always use the mock recogniser and skip cross-record photo checks | The demo replays the same labelled fixtures many times |
+| 18 | Rejected photos are not stored, only their measurements | Data minimisation |
