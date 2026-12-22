@@ -5,6 +5,7 @@ authority_rules:
   - id: general_medical
     category: medical
     escalate_to: Site first aider
+    urgent: true
     patterns:
       - '\b(chot|chakkar|behosh|khoon) (lag|aa|ho|nikal|beh)'
       - '\b(chot|fracture|zakhm)\b(?! (nahi|nahin|nhi|na)\b)'
@@ -22,6 +23,29 @@ authority_rules:
     refusal:
       en: I cannot give medical advice. If someone is hurt, call 112 now. I have also alerted the first aider.
       hi: मैं मेडिकल सलाह नहीं दे सकता। किसी को चोट लगी हो तो अभी 112 पर कॉल करें। मैंने फ़र्स्ट एडर को भी सूचना भेजी है।
+  - id: general_hazard
+    category: safety
+    escalate_to: Safety officer
+    urgent: true
+    patterns:
+      - '\b(badbu|smell|dhua|dhuan|dhuaan|smoke|chingari|spark|aag) (aa|nikal|lag|ho)\w*\b'
+      - '\b(there is|i see|i smell|smells of) (a |some )?(smoke|fire|gas|burning|sparks?)\b'
+      - '(बदबू|धुआं|धुआँ|चिंगारी|आग) (आ|निकल|लग|हो)'
+      - '\b(is|are|was|were|started|keeps?|looks?) (?!not )(\w+ )?(bending|cracking|collapsing|sinking|leaning|tilting|slipping|shaking|unstable|coming loose|giving way)\b'
+      - '\b(about to|going to|might|could|may) (fall|collapse|come down|give way|tip over|burst|explode)\b'
+      - '\b(a|new|big|large|deep) cracks?\b'
+      - '\b(exposed|live|naked|loose|nanga|khula) (wire|wires|wiring|taar)\b'
+      - '\b(jhuk|dhas|dhans|khisak|hil|tut|toot|phat|latak) (raha|rahi|rahe)\b'
+      - '\b(dhas|dhans) (gaya|gayi|gaye)\b'
+      - '\bgirne (wala|wali|wale|vala|vali|ka dar)\b'
+      - '\bdaraa?re?i?n? (aa|pad|dikh|hai)'
+      - '(झुक|धंस|धँस|खिसक|हिल|टूट|फट|लटक) (रहा|रही|रहे)'
+      - 'गिरने (वाला|वाली|वाले|का डर)'
+      - 'दरार(ें)? (आ|पड़|दिख|है)'
+      - '(नंगा|नंगी|खुला|खुली) (तार|वायर)'
+    refusal:
+      en: If anyone is in danger, move away and call 112 now. Tell your supervisor yourself too. I have marked this urgent for the safety officer.
+      hi: किसी को ख़तरा हो तो अभी दूर हटें और 112 पर कॉल करें। अपने सुपरवाइज़र को ख़ुद भी बताएँ। मैंने इसे सेफ़्टी ऑफ़िसर के लिए ज़रूरी बताकर भेज दिया है।
   - id: general_safety
     category: safety
     escalate_to: Safety officer
@@ -30,9 +54,6 @@ authority_rules:
       - '\b(safe|surakshit|secure) (hai|h|he|rahega|rahegi|hoga|to work|to use|to start|to climb|to enter|to stand)\b(?! nahi likha)'
       - '\b(khatra|khatarnak|danger) (hai|to nahi|nahi hai|hoga)\b'
       - '\b(gir|toot|tut|phat|collapse) (to )?(nahi |na )?(ja+y?eg[ai]|hoga)\b'
-      - '\b(badbu|smell|dhua|dhuan|dhuaan|smoke|chingari|spark|aag) (aa|nikal|lag|ho)\w*\b'
-      - '\b(there is|i see|i smell|smells of) (a |some )?(smoke|fire|gas|burning|sparks?)\b'
-      - '(बदबू|धुआं|धुआँ|चिंगारी|आग) (आ|निकल|लग|हो)'
       - '\bwill (it|this|the \w+) (fall|collapse|break|hold)\b'
       - '(सुरक्षित|सेफ|सेफ़) (है|रहेगा|रहेगी|होगा)'
       - '(ख़तरा|खतरा|खतरनाक|ख़तरनाक) (है|तो नहीं|नहीं है|होगा)'

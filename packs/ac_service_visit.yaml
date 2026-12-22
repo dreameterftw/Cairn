@@ -39,7 +39,7 @@ steps:
         type: number
         unit: °C
         range: { min: 5, max: 55 }
-        synonyms: [return, return air, return temperature, रिटर्न, रिटर्न एयर]
+        synonyms: [return, return air, return temperature, रिटर्न, रिटन, रिटर्न एयर]
       - key: supply_temp
         label: { en: Supply air temperature, hi: सप्लाई एयर तापमान }
         type: number

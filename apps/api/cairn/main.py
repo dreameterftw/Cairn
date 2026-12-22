@@ -72,6 +72,7 @@ class ConfirmRequest(BaseModel):
 class AskRequest(BaseModel):
     question: Text
     request_id: str | None = None
+    urgent: bool = False
 
 
 class SkipRequest(BaseModel):
@@ -254,7 +255,7 @@ def _add_worker_routes(app: FastAPI, service: CairnService) -> None:
 
     @app.post("/sessions/{session_id}/ask")
     def ask(session_id: str, body: AskRequest) -> SessionView:
-        return service.ask(session_id, body.question, body.request_id)
+        return service.ask(session_id, body.question, body.request_id, body.urgent)
 
     @app.post("/sessions/{session_id}/submit")
     def submit(session_id: str, body: SubmitRequest) -> SessionView:

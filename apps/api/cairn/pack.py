@@ -82,6 +82,8 @@ class AuthorityRule(Model):
     category: Literal["safety", "engineering", "medical", "legal", "financial", "general"]
     refusal: Bilingual
     escalate_to: str
+    urgent: bool = False
+    """Someone may be in danger. Shown first to reviewers."""
 
 
 class Pack(Model):

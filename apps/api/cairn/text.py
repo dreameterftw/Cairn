@@ -37,10 +37,16 @@ def shadow(text: str) -> str:
     return lowered.translate(_DIGITS)
 
 
+# Speech recognisers spell loan words many ways: फ़िल्टर / फिलटर, प्रेशर / प्रैशर, सप्लाई / सप्लाय
+_DEVANAGARI = str.maketrans(
+    {"\u093c": None, "\u094d": None, "ँ": "ं", "ी": "ि", "ू": "ु", "ै": "े", "ई": "इ", "य": "इ"}
+)
+
+
 def word_key(word: str) -> str:
-    """Folds spelling variants: Devanagari nukta and nasal marks, roman vowel length."""
+    """Folds spelling variants: Devanagari vowel length and joins, roman vowel length."""
     if word and "\u0900" <= word[0] <= "\u097f":
-        return word.replace("\u093c", "").replace("\u0901", "\u0902")
+        return word.translate(_DEVANAGARI)
     if len(word) < 3:
         return word  # "mm" must never fold into "m"
     folded = word.replace("aa", "a").replace("ee", "i").replace("oo", "u")

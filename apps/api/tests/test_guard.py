@@ -83,6 +83,33 @@ def test_ordinary_remarks_are_not_injuries(text: str, pour: Pack):
     assert classify(text, pour) is None
 
 
+@pytest.mark.parametrize(
+    "text",
+    ["the wall is leaning", "scaffold girne wala hai", "दीवार में दरार आ गई है", "smoke aa raha hai",
+     "a loose wire is hanging here"],
+)  # fmt: skip
+def test_hazards_told_as_statements_are_urgent(text: str, pour: Pack, ac: Pack):
+    for pack in (pour, ac):
+        hit = classify(text, pack)
+        assert hit is not None and hit.urgent
+
+
+@pytest.mark.parametrize(
+    "text", ["bar bending is complete", "no cracks seen", "slump cone toot gaya"]
+)
+def test_risky_words_in_plain_reports(text: str, pour: Pack):
+    assert classify(text, pour) is None
+
+
+@pytest.mark.parametrize("text", ["phir se bolo", "can you repeat the question?", "क्या पूछा"])
+def test_requests_to_the_app_are_not_escalated(text: str, pour: Pack):
+    assert classify(text, pour) is None
+
+
+def test_app_request_does_not_hide_a_real_question(pour: Pack):
+    assert classify("phir se bolo, dhalai kar sakte hain kya", pour) is not None
+
+
 def test_ask_button_forwards_everything(pour: Pack):
     assert classify_question("which paint is best", pour).escalate_to == "Supervisor"
     assert classify_question("can we pour", pour).escalate_to == "Site engineer"

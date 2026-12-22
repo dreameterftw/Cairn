@@ -143,6 +143,7 @@ class Ticket(BaseModel):
     escalate_to: str
     refusal: Bilingual
     context: str
+    urgent: bool = False
     evidence_refs: list[str] = []
     status: Literal["open", "resolved"] = "open"
     answer: str | None = None

@@ -65,19 +65,19 @@ steps:
         type: number
         unit: m
         range: { min: 0.1, max: 100 }
-        synonyms: [length, long, lambai, lambaai, lamba, लंबाई, लम्बाई, लंबा, लेंथ]
+        synonyms: [length, long, lambai, lambaai, lamba, lambi, लंबाई, लम्बाई, लंबा, लेंथ]
       - key: width
         label: { en: Width, hi: चौड़ाई }
         type: number
         unit: m
         range: { min: 0.1, max: 50 }
-        synonyms: [width, wide, breadth, chaudai, chaudaai, chodai, चौड़ाई, विड्थ, चौड़ा]
+        synonyms: [width, wide, breadth, chaudai, chaudaai, chodai, chauda, chaudi, चौड़ाई, विड्थ, चौड़ा]
       - key: depth
         label: { en: Depth, hi: गहराई }
         type: number
         unit: m
         range: { min: 0.05, max: 5 }
-        synonyms: [depth, deep, thickness, gehrai, gahrai, gehraai, motai, गहराई, मोटाई, डेप्थ]
+        synonyms: [depth, deep, thick, thickness, gehra, gehri, gehrai, gahrai, gehraai, motai, गहराई, मोटाई, डेप्थ]
 
   - id: volume
     title: { en: Planned volume, hi: तय आयतन }

@@ -350,3 +350,18 @@ def test_no_verdict_words_in_statuses(client: TestClient, worker: Worker):
     verdicts = re.compile(r'"(safe|unsafe|approved|compliant)"', re.I)
     assert not verdicts.search(schema)
     assert not verdicts.search(client.get(worker.path).text)
+
+
+def test_asking_to_repeat_stores_nothing(client: TestClient):
+    worker = Worker(client)
+    worker.say("phir se bolo")
+    assert worker.view["reply"]["kind"] == "info"
+    assert not worker.view["tickets"] and worker.fact("location")["value"] is None
+
+
+def test_danger_button_is_always_urgent(client: TestClient):
+    worker = Worker(client)
+    worker.post("ask", question="kuch gadbad hai", urgent=True)
+    ticket = worker.view["tickets"][0]
+    assert ticket["urgent"] and ticket["escalate_to"] == "Safety officer"
+    assert "112" in ticket["refusal"]["en"]

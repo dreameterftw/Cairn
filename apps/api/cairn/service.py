@@ -405,14 +405,17 @@ class CairnService:
             text = bi("Noted. This stays open in the report.", "लिख लिया। रिपोर्ट में यह बाकी दिखेगा।")
             return self._view(session, pack, Reply(kind="info", text=text))
 
-    def ask(self, session_id: str, question: str, request_id: str | None) -> SessionView:
+    def ask(
+        self, session_id: str, question: str, request_id: str | None, urgent: bool = False
+    ) -> SessionView:
         with self.lock:
             session, pack = self._open(session_id)
             if request_id and request_id in session.processed:
                 return self._view(session, pack)
             _mark(session, request_id)
             text = normalize(question)
-            hit = guard.classify_question(text, pack)
+            classify = guard.report_danger if urgent else guard.classify_question
+            hit = classify(text, pack)
             events: list[NewEvent] = []
             ticket = _escalate(session, pack, text, hit, None, events)
             self.store.save(session, events)
@@ -538,11 +541,14 @@ def _escalate(
         rule_id=hit.rule_id,
         escalate_to=hit.escalate_to,
         refusal=hit.refusal,
+        urgent=hit.urgent,
         context="; ".join(known) or "Nothing recorded yet",
         evidence_refs=[*([turn.id] if turn else []), *photos],
     )
     session.tickets.append(ticket)
-    payload = ticket.model_dump(include={"id", "question", "category", "rule_id", "escalate_to"})
+    payload = ticket.model_dump(
+        include={"id", "question", "category", "rule_id", "escalate_to", "urgent"}
+    )
     events.append(("refused_and_escalated", payload))
     return ticket
 
@@ -635,14 +641,17 @@ class _TurnHandler:
             return refusal or Reply(kind="repeat", text=msg.REPEAT["low_confidence"])
         if prompt.kind == "confirm" and not focus and (answer := self._yes_no(prompt)):
             return answer
+        to_app = guard.is_about_the_app(self.turn.text)
         expected = focus or prompt.fields
         found = extract.extract(
-            self.turn.text, self.pack, expected, is_question=refusal is not None
+            self.turn.text, self.pack, expected, is_question=refusal is not None or to_app
         )
         fixing = replace or extract.starts_with_correction(self.turn.text)
         captured = self._apply(found, fixing)
         if refusal:
             return refusal
+        if to_app and not captured:
+            return Reply(kind="info", text=msg.LISTENING)
         return self._reply(found, captured)
 
     def read_only(self, expected: list[str]) -> None:

@@ -36,9 +36,14 @@ CORRECTIONS = [
     "rather",
     "scratch that",
     "गलती",
+    "ruko",
+    "रुको",
+    "hold on",
+    "ek second",
+    "एक सेकंड",
     "ग़लती",
 ]
-NEGATIONS = ["nahi", "nahin", "nhi", "no", "not", "didn t", "नहीं", "नही", "never"]
+NEGATIONS = ["without", "nahi", "nahin", "nhi", "no", "not", "didn t", "नहीं", "नही", "never"]
 AFFIRMATIONS = [
     "haan",
     "han",
@@ -48,6 +53,12 @@ AFFIRMATIONS = [
     "yeah",
     "done",
     "kiya",
+    "washed",
+    "dhoya",
+    "dho diya",
+    "धोया",
+    "धो दिया",
+    "क्लीन",
     "kar diya",
     "ho gaya",
     "clean",
@@ -118,6 +129,7 @@ INEXACT = [
     "less than",
     "at least",
     "at most",
+    "something",
     "over",
     "under",
     "kam se kam",
@@ -517,13 +529,19 @@ def _read_expected(
         result.questions.append(Question(field=asked[0].key, kind="unit_mismatch", quote=quote))
 
 
+def _with_leading_no(text: str, start: int) -> int:
+    """In "no leakage anywhere" the "no" comes first and belongs to the leak."""
+    before = [t for t in tokenize(text[:start]) if t.kind != "sym"]
+    return before[-1].start if before and before[-1].key in ("no", "without") else start
+
+
 def _segment_for(text: str, mention: _Mention, mentions: list[_Mention]) -> tuple[int, int]:
     """The words that describe a mention: up to the next mention or the end of the clause."""
     breaks = [t.start for t in tokenize(text) if t.kind == "sym" and t.text in BREAKS]
     later = [m.start for m in mentions if m.start >= mention.end]
     end = min([len(text), *later, *(b for b in breaks if b >= mention.end)])
     if later and end in later or text[mention.end : end].strip():
-        return mention.start, end
+        return _with_leading_no(text, mention.start), end
     return max([0, *(b + 1 for b in breaks if b < mention.start)]), end
 
 

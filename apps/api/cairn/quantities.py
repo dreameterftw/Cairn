@@ -130,7 +130,9 @@ ENGLISH_TENS = _keys(
     "twenty thirty forty fifty sixty seventy eighty ninety"
     " ट्वेंटी थर्टी फोर्टी फिफ्टी सिक्सटी सेवेंटी एटी नाइनटी"
 )
-ENGLISH_UNDER_TEN = _keys("one two three four five six seven eight nine")
+ENGLISH_UNDER_TEN = _keys(
+    "one two three four five six seven eight nine वन टू थ्री फोर फाइव सिक्स सेवन एट नाइन"
+)
 SCALES = {
     **dict.fromkeys(_keys("sau सौ hundred हंड्रेड"), 100),
     **dict.fromkeys(_keys("hazaar hazar हज़ार हजार thousand थाउज़ेंड"), 1000),
@@ -172,11 +174,16 @@ UNITS: dict[str, tuple[str, str, float]] = {}
 
 def _unit(names: str, canonical: str, dimension: str, factor: float) -> None:
     UNITS.update(
-        {word_key(n) if n.isalpha() else n: (canonical, dimension, factor) for n in names.split()}
+        {
+            word_key(n) if n.isalpha() or n >= "\u0900" else n: (canonical, dimension, factor)
+            for n in names.split()
+        }
     )
 
 
 _unit("m meter meters metre metres mitr mtr मीटर मी", "m", "length", 1.0)
+_unit("एमएम", "mm", "length", 0.001)
+_unit("सीएम", "cm", "length", 0.01)
 _unit("cm centimeter centimeters centimetre centimetres सेंटीमीटर सेमी", "cm", "length", 0.01)
 _unit("mm millimeter millimeters millimetre millimetres मिलीमीटर मिमी", "mm", "length", 0.001)
 _unit("ft feet foot fit fut phut फुट फीट फ़ीट फिट", "ft", "length", 0.3048)
@@ -185,7 +192,7 @@ _unit("m3 m^3 m³ cum", "m3", "volume", 1.0)
 _unit("litre litres liter liters लीटर", "L", "volume", 0.001)
 _unit("kg kilo kilogram kilograms किलो किलोग्राम", "kg", "mass", 1.0)
 _unit("celsius degree degrees digri डिग्री °", "°C", "temperature", 1.0)
-_unit("psi पीएसआई", "psi", "pressure", 1.0)
+_unit("psi पीएसआई पीएसाई", "psi", "pressure", 1.0)
 _unit("bar", "bar", "pressure", 14.5037738)
 _unit("volt volts वोल्ट v", "V", "voltage", 1.0)
 _unit("amp amps ampere amperes एम्पियर एंपियर", "A", "current", 1.0)

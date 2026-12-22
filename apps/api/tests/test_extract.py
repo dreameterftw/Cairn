@@ -122,6 +122,31 @@ def test_correction_is_never_stored_as_free_text(pour: Pack):
     assert not found.candidates
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("slump 100 mm, arre ruko, galat padha, 115 mm hai", [("slump", 115)]),
+        ("aath meter lambi, dhai meter chaudi", [("length", 8), ("width", 2.5)]),
+    ],
+)
+def test_more_ways_to_say_it(text: str, expected: list, pour: Pack):
+    found = extract(text, pour, ["slump"])
+    assert [(c.field, c.value) for c in found.candidates] == expected
+
+
+def test_vague_number_is_asked_about(ac: Pack):
+    found = extract("return was twenty something", ac, [])
+    assert not found.candidates and found.questions[0].kind == "not_exact"
+
+
+def test_misspelt_hindi_and_leading_no(ac: Pack):
+    found = extract("फिलटर क्लीन कर दिया, no leakage anywhere", ac, [])
+    assert {c.field: c.value for c in found.candidates} == {
+        "filter_cleaned": True,
+        "leak_seen": False,
+    }
+
+
 def test_distant_negation_is_asked_about(ac: Pack):
     found = extract("filter dho diya paani kahin se bhi nahi tapak raha", ac, [])
     assert [(q.field, q.kind) for q in found.questions] == [("filter_cleaned", "ambiguous")]
