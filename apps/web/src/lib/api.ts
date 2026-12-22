@@ -31,17 +31,22 @@ async function streamTurn(path: string, form: FormData, onPart?: (text: string) 
   const response = await fetch(`${API}${path}`, { method: "POST", body: form }).catch(() => { throw lost(); });
   if (!response.ok || !response.body) throw response.status >= 500 ? lost() : new ApiError("The recording was not accepted", response.status);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  for (let waiting = ""; ;) {
-    const { value, done } = await reader.read().catch(() => { throw lost(); });
-    if (done) throw lost();
-    const blocks = (waiting + value).split("\n\n");
-    waiting = blocks.pop() ?? "";
-    for (const block of blocks) {
-      const [, name, data] = /^event: (\w+)\ndata: (.*)$/s.exec(block) ?? [];
-      if (name === "part") onPart?.((JSON.parse(data) as { text: string }).text);
-      if (name === "session") return JSON.parse(data) as Session;
-      if (name === "failed") { const { detail, status } = JSON.parse(data) as { detail: string; status: number }; throw new ApiError(detail, status); }
+  try {
+    for (let waiting = ""; ;) {
+      const { value, done } = await reader.read().catch(() => { throw lost(); });
+      if (done) throw lost();
+      const blocks = (waiting + value).split("\n\n");
+      waiting = blocks.pop() ?? "";
+      for (const block of blocks) {
+        const [, name, data] = /^event: (\w+)\ndata: (.*)$/s.exec(block) ?? [];
+        if (name === "part") onPart?.((JSON.parse(data) as { text: string }).text);
+        if (name === "session") return JSON.parse(data) as Session;
+        if (name === "failed") { const { detail, status } = JSON.parse(data) as { detail: string; status: number }; throw new ApiError(detail, status); }
+      }
     }
+  } finally {
+    // The result has arrived, so let the connection go.
+    void reader.cancel().catch(() => undefined);
   }
 }
 

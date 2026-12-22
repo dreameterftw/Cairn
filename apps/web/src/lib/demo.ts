@@ -37,13 +37,19 @@ export function judge(session: Session, check: Check): Outcome {
 
 const files = new Map<string, Promise<Blob>>();
 
-async function download(path: string): Promise<Blob> {
-  const response = await fetch(`${API}/demo/files/${path}`);
-  if (!response.ok) throw new Error(`Demo file ${path} is missing`);
-  return response.blob();
+/** Downloads now and then stop half way, so a slow one is dropped and tried again. */
+async function download(path: string, triesLeft = 2): Promise<Blob> {
+  try {
+    const response = await fetch(`${API}/demo/files/${path}`, { signal: AbortSignal.timeout(triesLeft ? 4000 : 60_000) });
+    if (!response.ok) throw new Error(`Demo file ${path} is missing`);
+    return new Blob([await response.arrayBuffer()], { type: response.headers.get("Content-Type") ?? "" });
+  } catch (error) {
+    if (!triesLeft) throw error;
+    return download(path, triesLeft - 1);
+  }
 }
 
-/** Each file is downloaded once and shared with the page. Two requests for the same file could leave one waiting. */
+/** Each file is downloaded once and shared with the page. */
 export function demoFile(folder: "audio" | "photos", name: string): Promise<Blob> {
   const path = `${folder}/${name}`;
   const known = files.get(path) ?? download(path);
