@@ -1,5 +1,5 @@
 # Cairn
-
+ 
 **Mark the path. Prove every step.**
 
 Field reports often reach the office late, with missing values and misheard numbers. Cairn walks a worker through a checklist by voice and photo, in Hindi, English or Hinglish. It asks for whatever is missing while the worker is still on site, and links every fact to the words or photo behind it. Questions the worker's record should not settle go to a named expert role.
