@@ -46,7 +46,7 @@ export function Dossier({ session }: { session: Session }) {
         <h2 className="text-xl">{t("Facts and proof", "तथ्य और सबूत")}</h2>
         <dl className="mt-2 divide-y divide-line">
           {session.facts.filter((f) => f.required || f.value !== null).map((f) => (
-            <div key={f.field} className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_1.6fr_auto] print:grid-cols-[1fr_1.6fr_auto] print:break-inside-avoid">
+            <div key={f.field} className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_1.4fr_11rem] print:grid-cols-[1fr_1.6fr_11rem] print:break-inside-avoid">
               <dt className="text-muted">{pick(f.label)}</dt>
               <dd>
                 <span className="text-lg font-semibold">{f.display ? pick(f.display) : t("Not recorded", "दर्ज नहीं")}</span>

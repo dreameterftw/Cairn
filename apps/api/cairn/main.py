@@ -4,6 +4,7 @@ import json
 import secrets
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import unquote
 
 import yaml
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
@@ -262,7 +263,8 @@ def _add_review_routes(
 ) -> None:
     def reviewer(x_reviewer_code: Annotated[str, Header()] = "") -> None:
         expected = config.reviewer_passcode
-        if expected and not secrets.compare_digest(x_reviewer_code.encode(), expected.encode()):
+        given = unquote(x_reviewer_code)
+        if expected and not secrets.compare_digest(given.encode(), expected.encode()):
             raise HTTPException(401, "Enter the reviewer passcode")
 
     locked = [Depends(reviewer)]

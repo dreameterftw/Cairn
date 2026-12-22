@@ -6,5 +6,5 @@ export default tseslint.config(
   { ignores: ["dist", "dev-dist"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { plugins: { "react-hooks": hooks }, rules: { ...hooks.configs.recommended.rules } },
+  { plugins: { "react-hooks": hooks }, rules: { ...hooks.configs.recommended.rules, "@typescript-eslint/no-unused-vars": ["error", { varsIgnorePattern: "^_$" }] } },
 );
