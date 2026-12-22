@@ -1,6 +1,6 @@
 # Demo script (3 minutes)
 
-**Before you start:** open the site once to wake the server. Bookmark `/demo`, `/review`, `/studio` and `/evaluation`. Say that all data is synthetic and that demo clips use a mock recogniser.
+**Before you start:** open https://cairn-virid-phi.vercel.app a minute early to wake the server, and sign in to the reviewer console. Bookmark `/demo`, `/review`, `/studio` and `/evaluation`. Say that all data is synthetic and that demo clips use a mock recogniser.
 
 | Time | Show | Say |
 |---|---|---|

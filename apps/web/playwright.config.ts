@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const api = "http://127.0.0.1:8123";
+// Set LIVE_URL to test a published site instead of a local build.
+const live = process.env.LIVE_URL;
 const web = "http://127.0.0.1:4174";
 const python = process.env.PYTHON ?? (process.platform === "win32" ? ".venv\\Scripts\\python.exe" : ".venv/bin/python");
 
@@ -15,8 +17,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   reporter: "list",
-  use: { baseURL: web },
-  webServer: [
+  use: { baseURL: live ?? web },
+  webServer: live ? undefined : [
     {
       command: `${python} -m uvicorn cairn.server:app --port 8123`,
       cwd: "../api",

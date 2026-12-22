@@ -49,3 +49,4 @@
 | 45 | Motion handles scroll effects, so GSAP is not used | One library is enough, and pages stay light |
 | 46 | The facts table is not virtualised | Packs have tens of items, not thousands |
 | 47 | The painting is hosted with the site and credited | It is CC0 at The Met. Loading it from elsewhere would share visitors' addresses |
+| 48 | The website passes `/api` calls to the API server | One address, no CORS setting to copy, and fewer round trips |

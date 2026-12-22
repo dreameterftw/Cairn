@@ -8,6 +8,10 @@ Built for EY Techathon 7.0, Problem Statement 2. It is a prototype, and all exam
 
 ## Try it
 
+**Live demo:** https://cairn-virid-phi.vercel.app. The free server sleeps when idle, so the first action can take about a minute. Records are cleared when it restarts. The reviewer console needs a passcode.
+
+**On your computer:**
+
 You need Python 3.11+ and Node 22+. Run these in two terminals:
 
 ```bash

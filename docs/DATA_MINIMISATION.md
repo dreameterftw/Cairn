@@ -12,6 +12,7 @@
 - **Faces:** Cairn looks for faces and asks the worker to blur or retake. The check can miss faces.
 - **Offline:** unsent actions stay in the phone's browser until they are sent.
 - **Other companies:** none by default. Audio goes to Sarvam only if the operator turns that on, and text goes to a language model only if one is configured. A hosted model means text leaves your server.
+- **Demo site:** everything sent passes through Vercel and is stored on Render. Do not enter real records there.
 - **Read-aloud:** uses the device's own voices. Some of those are cloud voices.
 - **Proof files:** contain the transcript and photos. Share them like the record itself.
 - **Spreadsheets:** a reviewer can export values with their trust labels. The files contain no transcripts or photos, apart from free-text answers.

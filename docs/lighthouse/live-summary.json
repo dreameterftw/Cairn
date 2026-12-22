@@ -1,0 +1,38 @@
+[
+  {
+    "name": "landing",
+    "performance": 97,
+    "accessibility": 100,
+    "best": 100,
+    "lcp": "2.4 s",
+    "cls": "0",
+    "tbt": "0 ms"
+  },
+  {
+    "name": "worker",
+    "performance": 100,
+    "accessibility": 100,
+    "best": 100,
+    "lcp": "1.0 s",
+    "cls": "0.009",
+    "tbt": "0 ms"
+  },
+  {
+    "name": "console",
+    "performance": 100,
+    "accessibility": 100,
+    "best": 96,
+    "lcp": "1.1 s",
+    "cls": "0.001",
+    "tbt": "0 ms"
+  },
+  {
+    "name": "demo",
+    "performance": 100,
+    "accessibility": 100,
+    "best": 100,
+    "lcp": "1.0 s",
+    "cls": "0",
+    "tbt": "0 ms"
+  }
+]

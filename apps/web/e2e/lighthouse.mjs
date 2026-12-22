@@ -1,5 +1,5 @@
 // Measures built pages with Lighthouse on its default simulated phone, served compressed as in production.
-// Usage: node e2e/lighthouse.mjs [api address] [site address to measure instead of the local build]
+// Usage: node e2e/lighthouse.mjs [api address] [site address to measure instead of the local build] [folder]
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -31,7 +31,7 @@ const server = createServer(async (req, res) => {
   res.end(body);
 }).listen(4190, "127.0.0.1");
 
-const out = "../../docs/lighthouse";
+const out = process.argv[4] ?? "../../docs/lighthouse";
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ["--remote-debugging-port=9333"] });
 const rows = [];
