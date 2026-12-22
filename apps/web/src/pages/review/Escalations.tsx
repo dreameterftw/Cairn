@@ -42,7 +42,7 @@ export default function Escalations() {
   if (needsPasscode(list.error)) return <PasscodeForm />;
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-4xl">{t("Expert questions", "विशेषज्ञ के सवाल")}</h1>
+      <h1 className="display text-5xl">{t("Expert questions", "विशेषज्ञ के सवाल")}</h1>
       <p className="mt-1 text-muted">{t("Cairn declined these. A qualified person has to answer.", "Cairn ने इनका जवाब नहीं दिया। योग्य व्यक्ति को जवाब देना होगा।")}</p>
       {list.isPending && <Loading />}
       {list.isError && <div className="mt-5"><ErrorNote error={list.error} onRetry={() => void list.refetch()} /></div>}

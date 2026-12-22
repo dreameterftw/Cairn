@@ -42,6 +42,8 @@ def test_hints_never_suggest_a_number(pour: Pack, ac: Pack):
 
 def test_whisper_gets_samples_and_only_matching_hints(monkeypatch: pytest.MonkeyPatch):
     seen: dict = {}
+    ratio = 1.0
+    parts: list[str] = []
 
     class Model:
         def __init__(self, *_: object, **__: object):
@@ -50,14 +52,41 @@ def test_whisper_gets_samples_and_only_matching_hints(monkeypatch: pytest.Monkey
         def transcribe(self, samples: np.ndarray, **options: object):
             seen.update(options, samples=samples)
             part = types.SimpleNamespace(
-                start=0, end=1, text=" 12 meter", avg_logprob=-0.2, no_speech_prob=0.1
+                start=0,
+                end=1,
+                text=" 12 meter",
+                avg_logprob=-0.2,
+                no_speech_prob=0.1,
+                compression_ratio=ratio,
             )
             return [part], types.SimpleNamespace(language="en")
 
     monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=Model))
-    heard = FasterWhisperAsr("small").transcribe(tone(8000), "en", ["length", "लंबाई"])
+    heard = FasterWhisperAsr("small").transcribe(tone(8000), "en", ["length", "लंबाई"], parts.append)
     assert heard.text == "12 meter" and 0.7 < (heard.confidence or 0) < 0.75
     assert seen["samples"].dtype == np.float32 and len(seen["samples"]) == 8000
     assert seen["hotwords"] == "length"
+    assert seen["temperature"] == 0
+    assert parts == ["12 meter"]
+    ratio = 9.0  # text that repeats itself is not trusted, so the worker is asked again
+    assert FasterWhisperAsr("small").transcribe(tone(8000), "en").confidence == 0
     with pytest.raises(AsrUnavailable):
         FasterWhisperAsr("small").transcribe(b"not audio", "en")
+
+
+def test_hindi_can_use_its_own_model(monkeypatch: pytest.MonkeyPatch):
+    used: list = []
+
+    class Model:
+        def __init__(self, name: str, **_: object):
+            self.name = name
+
+        def transcribe(self, _: np.ndarray, **options: object):
+            used.append((self.name, options["hotwords"]))
+            return [], types.SimpleNamespace(language="hi")
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=Model))
+    asr = FasterWhisperAsr("general", "hindi")
+    for lang in ("en", "hi", "hinglish"):
+        asr.transcribe(tone(16000), lang, ["length"])
+    assert used == [("general", "length"), ("hindi", None), ("hindi", None)]

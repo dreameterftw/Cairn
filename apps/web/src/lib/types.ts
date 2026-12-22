@@ -2,6 +2,7 @@
 export interface Bilingual { en: string; hi: string }
 export type Value = number | boolean | string;
 export type Trust = "verified" | "needs_confirmation" | "unresolved";
+export type TrustCounts = Partial<Record<Trust, number>>;
 export type RecordStatus = "complete" | "incomplete" | "inconsistent" | "needs_expert_review";
 export type SessionStatus = "IN_PROGRESS" | "SUBMITTED" | "RETURNED" | "ACCEPTED_FOR_RECORD";
 export type StepStatus = "PENDING" | "CAPTURED" | "NEEDS_CONFIRMATION" | "BLOCKED" | "COMPLETE";

@@ -2,12 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { PrefsControls } from "../../components/PrefsControls";
-import { Wordmark } from "../../components/PublicShell";
-import { ErrorNote, Loading } from "../../components/states";
+import { Wordmark } from "../../components/Wordmark";
+import { ErrorNote, Skeleton } from "../../components/states";
+import { InstallOffer } from "../../components/worker/InstallSheet";
 import { api } from "../../lib/api";
 import { when } from "../../lib/format";
 import { usePick, usePrefs, useText } from "../../lib/prefs";
 import { useRecents } from "../../lib/recents";
+import { useToasts } from "../../lib/toast";
 import type { SpeechLang } from "../../lib/types";
 
 export default function Start() {
@@ -17,6 +19,7 @@ export default function Start() {
   const queries = useQueryClient();
   const navigate = useNavigate();
   const recents = useRecents();
+  const show = useToasts((s) => s.show);
   const packs = useQuery({ queryKey: ["packs"], queryFn: api.packs });
   const health = useQuery({ queryKey: ["health"], queryFn: api.health });
   const [packId, setPackId] = useState<string>();
@@ -39,13 +42,13 @@ export default function Start() {
   return (
     <main className="flex-1 px-5 pb-10 pt-4">
       <header className="flex items-center justify-between"><Wordmark /><PrefsControls /></header>
-      <h1 className="mt-8 text-4xl">{t("What are you recording?", "क्या दर्ज करना है?")}</h1>
-      {packs.isPending && <Loading />}
+      <h1 className="mt-6 text-3xl">{t("What are you recording?", "क्या दर्ज करना है?")}</h1>
+      {packs.isPending && <div className="mt-5"><Skeleton rows={2} className="h-28" /></div>}
       {packs.isError && <div className="mt-5"><ErrorNote error={packs.error} onRetry={() => void packs.refetch()} /></div>}
       <fieldset className="mt-5 space-y-3">
         <legend className="sr-only">{t("Task", "काम")}</legend>
         {packs.data?.map((p) => (
-          <label key={p.id} className="flex cursor-pointer gap-4 rounded-3xl border-3 border-transparent bg-surface p-5 has-checked:border-amber-ink has-focus-visible:outline-3">
+          <label key={p.id} className="flex cursor-pointer gap-4 rounded-2xl border border-line bg-surface p-4 has-checked:border-amber-ink has-checked:bg-amber-wash has-focus-visible:outline-3">
             <input type="radio" name="pack" className="mt-1.5 size-5 accent-[var(--amber-ink)]" checked={chosen === p.id} onChange={() => setPackId(p.id)} />
             <span>
               <span className="block text-xl font-semibold">{pick(p.title)}</span>
@@ -60,7 +63,7 @@ export default function Start() {
         <legend className="text-xl font-semibold">{t("I will speak", "मैं बोलूँगा/बोलूँगी")}</legend>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {(["hinglish", "hi", "en"] as const).map((lang) => (
-            <label key={lang} className="btn cursor-pointer border-3 border-transparent bg-surface has-checked:border-amber-ink has-focus-visible:outline-3">
+            <label key={lang} className="btn cursor-pointer border border-line bg-surface px-3! has-checked:border-amber-ink has-checked:bg-amber-wash has-focus-visible:outline-3">
               <input type="radio" name="speech" className="sr-only" checked={speech === lang} onChange={() => chooseSpeech(lang)} />
               {{ hinglish: t("Mixed", "मिला-जुला"), hi: "हिंदी", en: "English" }[lang]}
             </label>
@@ -77,6 +80,7 @@ export default function Start() {
       )}
       {start.isError && <div className="mt-6"><ErrorNote error={start.error} /></div>}
       <button className="btn btn-primary mt-6 min-h-16 w-full text-xl" disabled={!chosen || start.isPending} onClick={() => start.mutate()}>{start.isPending ? t("Starting…", "शुरू हो रहा है…") : t("Start", "शुरू करें")}</button>
+      <InstallOffer />
 
       {recents.items.length > 0 && (
         <section className="mt-10">
@@ -85,7 +89,7 @@ export default function Start() {
             {recents.items.map((r) => (
               <li key={r.id} className="flex items-center gap-2">
                 <Link className="min-w-0 flex-1 py-4 no-underline hover:underline" to={`/app/s/${r.id}`}><span className="block font-semibold">{pick(r.title)}</span><span className="text-muted">{when(r.at, prefs.lang)}</span></Link>
-                <button className="btn" onClick={() => recents.remove(r.id)}>{t("Hide", "छिपाएँ")}</button>
+                <button className="btn" onClick={() => { recents.remove(r.id); show(t("Hidden from this list", "सूची से छिपाया"), () => recents.add(r)); }}>{t("Hide", "छिपाएँ")}</button>
               </li>
             ))}
           </ul>

@@ -26,11 +26,14 @@ class Settings:
     )
     asr_provider: str = field(default_factory=lambda: _env("ASR_PROVIDER", "mock"))
     whisper_model: str = field(default_factory=lambda: _env("WHISPER_MODEL", "small"))
+    whisper_model_hi: str = field(default_factory=lambda: _env("WHISPER_MODEL_HI"))
     sarvam_api_key: str = field(default_factory=lambda: _env("SARVAM_API_KEY"))
     llm_base_url: str = field(default_factory=lambda: _env("LLM_BASE_URL"))
     llm_model: str = field(default_factory=lambda: _env("LLM_MODEL"))
     llm_api_key: str = field(default_factory=lambda: _env("LLM_API_KEY"))
     blur_threshold: float = field(default_factory=lambda: float(_env("BLUR_THRESHOLD", "60")))
+
+    seed_demo: bool = field(default_factory=lambda: _env("SEED_DEMO").lower() == "true")
 
     @property
     def llm_enabled(self) -> bool:

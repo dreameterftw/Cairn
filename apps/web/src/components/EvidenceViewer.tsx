@@ -1,23 +1,23 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { api } from "../lib/api";
 import { clock, showValue, when } from "../lib/format";
 import { usePick, usePrefs, useText } from "../lib/prefs";
 import type { Evidence, Fact, FieldSpec, Photo, Session, Turn } from "../lib/types";
 import { TrustBadge } from "./TrustBadge";
+import { Waveform } from "./Waveform";
 
 /** The transcript with the exact quoted words marked. */
 function Quoted({ turn, quote }: { turn: Turn; quote: string | null }) {
   const at = quote ? turn.text.toLowerCase().indexOf(quote.toLowerCase()) : -1;
-  if (!quote || at < 0) return <p className="text-xl">“{turn.text}”</p>;
-  return <p className="text-xl">“{turn.text.slice(0, at)}<mark className="rounded bg-amber px-1 text-[#2a2724]">{turn.text.slice(at, at + quote.length)}</mark>{turn.text.slice(at + quote.length)}”</p>;
+  if (!quote || at < 0) return <p data-proof className="text-xl">“{turn.text}”</p>;
+  return <p className="text-xl">“{turn.text.slice(0, at)}<mark data-proof>{turn.text.slice(at, at + quote.length)}</mark>{turn.text.slice(at + quote.length)}”</p>;
 }
 
 function SpokenProof({ session, evidence }: { session: Session; evidence: Evidence }) {
   const t = useText();
-  const player = useRef<HTMLAudioElement>(null);
+  const [now, setNow] = useState(0);
   const turn = session.turns.find((x) => x.id === evidence.ref_id);
   const start = evidence.t_start ?? 0;
-  useEffect(() => { if (player.current) player.current.currentTime = start; }, [start, evidence.ref_id]);
   if (!turn) return null;
   const source = { voice: t("Spoken", "बोला गया"), typed: t("Typed", "टाइप किया"), form: t("Copied from a form", "फ़ॉर्म से लिखा") }[turn.source];
   return (
@@ -27,7 +27,8 @@ function SpokenProof({ session, evidence }: { session: Session; evidence: Eviden
       {turn.source === "voice" && (
         <>
           {turn.audio_kept
-            ? <audio ref={player} controls preload="metadata" className="mt-4 w-full" src={`${api.audioUrl(session.id, turn.id)}#t=${start}`}><track kind="captions" /></audio>
+            ? <><Waveform src={api.audioUrl(session.id, turn.id)} from={start} to={evidence.t_end ?? undefined} onTime={setNow} />
+              <p className="mt-2 text-sm text-muted">{turn.segments.map((s) => <span key={s.start} className={now >= s.start && now < s.end ? "font-semibold text-ink underline decoration-amber decoration-2 underline-offset-4" : ""}>{s.text} </span>)}</p></>
             : <p className="mt-3 text-muted">{t("The recording was deleted after it was written down. The worker did not choose to keep it.", "लिखने के बाद रिकॉर्डिंग मिटा दी गई। वर्कर ने उसे रखना नहीं चुना था।")}</p>}
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
             <div><dt className="text-muted">{t("Recogniser confidence", "पहचान का भरोसा")}</dt><dd>{turn.confidence === null ? t("Not given", "नहीं बताया") : `${Math.round(turn.confidence * 100)}%`}</dd></div>
@@ -54,11 +55,13 @@ function PhotoProof({ session, photo, marked }: { session: Session; photo: Photo
   ];
   return (
     <div className="panel">
-      <a href={api.photoUrl(session.id, photo.id)} target="_blank" rel="noreferrer" className="relative block" aria-label={t("Open the full photo", "पूरी फ़ोटो खोलें")}>
-        <img src={api.photoUrl(session.id, photo.id)} alt="" className="w-full rounded-2xl bg-sunk" />
-        {region && <span aria-hidden className="absolute border-4 border-amber" style={{ left: `${region[0] * 100}%`, top: `${region[1] * 100}%`, width: `${region[2] * 100}%`, height: `${region[3] * 100}%` }} />}
+      <a href={api.photoUrl(session.id, photo.id)} target="_blank" rel="noreferrer" className="relative mx-auto block w-fit" aria-label={t("Open the full photo", "पूरी फ़ोटो खोलें")}>
+        <img src={api.photoUrl(session.id, photo.id)} alt="" data-proof={region ? undefined : true} className="max-h-[28rem] max-w-full rounded-xl bg-sunk" />
+        {region && <span aria-hidden data-proof className="absolute border-4 border-amber" style={{ left: `${region[0] * 100}%`, top: `${region[1] * 100}%`, width: `${region[2] * 100}%`, height: `${region[3] * 100}%` }} />}
       </a>
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{rows.map(([k, v]) => <div key={k}><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h3 className="mt-4 text-base">{t("Photo quality", "फ़ोटो की गुणवत्ता")}</h3>
+      <dl className="mt-2 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{rows.map(([k, v]) => <div key={k}><dt className="text-muted">{k}</dt><dd className="font-mono">{v}</dd></div>)}</dl>
+      {photo.problems.includes("used_in_other_record") && <p className="mt-3 font-semibold text-alert">{t("This photo also appears in another record.", "यही फ़ोटो दूसरे रिकॉर्ड में भी है।")}</p>}
       {photo.ocr && <div className="mt-4"><h3 className="text-base">{t("Text read by software", "सॉफ़्टवेयर ने पढ़ा")}</h3>{photo.ocr.length ? <ul>{photo.ocr.map((l, i) => <li key={i}>“{l.text}” <span className="text-muted">{Math.round(l.conf * 100)}%</span></li>)}</ul> : <p className="text-muted">{t("No text found", "कोई शब्द नहीं मिला")}</p>}</div>}
     </div>
   );

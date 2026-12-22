@@ -8,6 +8,7 @@ Voice-and-photo copilot for checklist field work. It loads a task pack, links ev
 - `packs/`: task packs (YAML). All task knowledge lives here
 - `eval/`: synthetic fixtures and the evaluation runner
 - `tools/verify_proof.py`: offline checker for exported proof files. Shares no code with the API
+- `design/screenshots/`: committed screenshots. Retake with `node e2e/shots.mjs` from `apps/web`
 - `docs/`: architecture, authority, data, cost, competitors, demo script
 - `DECISIONS.md`: why things are the way they are. Update it when a choice changes
 
@@ -20,6 +21,7 @@ API (from `apps/api`, venv in `.venv`):
 Web (from `apps/web`):
 - `npm install`, `npm run dev` (proxies `/api` to port 8000)
 - `npm run lint`, `npm test`, `npm run build`, `npm run e2e` (needs a build first)
+- `node e2e/lighthouse.mjs`: page scores into `docs/lighthouse` (needs a build and an API)
 
 ## Rules
 1. No task logic in the engine. Fields, rules, wording and expert roles come from packs.

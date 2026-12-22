@@ -11,6 +11,9 @@ interface Prefs {
   glove: boolean;
   voiceOnly: boolean;
   readAloud: boolean;
+  highContrast: boolean;
+  /** Quiet tones when a fact settles. Off by default. */
+  sounds: boolean;
   set: (patch: Partial<Omit<Prefs, "set">>) => void;
 }
 
@@ -23,6 +26,8 @@ export const usePrefs = create<Prefs>()(
       glove: false,
       voiceOnly: false,
       readAloud: true,
+      highContrast: false,
+      sounds: false,
       set: (patch) => set(patch),
     }),
     { name: "cairn-prefs" },
@@ -35,13 +40,14 @@ export function useText() {
   return (en: string, hi: string) => (lang === "hi" ? hi : en);
 }
 
-export function applyPrefs({ lang, theme, largeText, glove }: Prefs) {
+export function applyPrefs({ lang, theme, largeText, glove, highContrast }: Prefs) {
   const root = document.documentElement;
   const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   root.lang = lang;
   root.classList.toggle("dark", theme === "dark" || (theme === "system" && systemDark));
   root.classList.toggle("large-text", largeText);
   root.classList.toggle("glove", glove);
+  root.classList.toggle("high-contrast", highContrast);
 }
 
 /** Keeps a number and its unit on one line. */

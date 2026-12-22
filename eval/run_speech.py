@@ -124,11 +124,13 @@ def run(folder: Path, noise: float | None) -> list[dict[str, Any]]:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--noise", type=float, help="add noise this many dB below the voice")
     parser.add_argument("--save", help="store under this name in speech_results.json")
     parser.add_argument("--about", default="", help="who spoke and how, shown with the results")
+    parser.add_argument("--scores-only", action="store_true", help="do not store what was heard, for people's voices")
     args = parser.parse_args()
     rows = run(args.folder, args.noise)
     if not rows:
@@ -137,7 +139,7 @@ def main() -> None:
         "about": args.about, "noise_db": args.noise, "ran_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "model": f"faster-whisper {Settings().whisper_model}, CPU, int8",
         "languages": {lang: score([r for r in rows if r["lang"] == lang]) for lang in sorted({r["lang"] for r in rows})},
-        "clips": [{k: r[k] for k in ("clip", "said", "heard", "problems")} for r in rows],
+        "clips": [] if args.scores_only else [{k: r[k] for k in ("clip", "said", "heard", "problems")} for r in rows],
     }  # fmt: skip
     print(json.dumps(result["languages"], indent=1))
     for r in rows:

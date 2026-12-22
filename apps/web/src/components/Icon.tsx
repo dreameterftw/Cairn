@@ -12,9 +12,21 @@ const PATHS = {
   image: "M4 5h16v14H4zM4 16l4.5-4.5 4 4L15 13l5 5M15.5 9h.01",
   alert: "M12 4 2.8 19.5h18.4zM12 10v4.5M12 17h.01",
   back: "M14.5 6 8.5 12l6 6",
+  dots: "M6 12h.01M12 12h.01M18 12h.01",
+  arrow: "M5 12h14M13 6l6 6-6 6",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16.5 16.5 21 21",
+  stack: "M6 19h12M7.5 14.5h9M9 10h6M10.5 5.5h3",
+  link: "M9.5 14.5l5-5M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2",
+  chart: "M5 20V11M12 20V5M19 20v-6",
+  code: "m8 7-5 5 5 5M16 7l5 5-5 5",
+  inbox: "M4 13l2.5-8h11L20 13v6H4zM4 13h4.5l1 2.5h5l1-2.5H20",
+  focus: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
+  clock: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 7.5V12l3 2",
 } as const;
 
-export function Icon({ name, className = "size-6" }: { name: keyof typeof PATHS; className?: string }) {
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, className = "size-6" }: { name: IconName; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={PATHS[name]} />

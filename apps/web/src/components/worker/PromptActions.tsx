@@ -13,8 +13,8 @@ export function PromptActions({ session, prompt, busy, act }: { session: Session
   if (prompt.kind === "confirm") {
     return (
       <div className="grid grid-cols-2 gap-3">
-        <button className="btn btn-primary min-h-18 text-xl" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "yes" })}><Icon name="check" />{t("Yes", "हाँ")}</button>
-        <button className="btn btn-quiet min-h-18 text-xl" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "no" })}><Icon name="close" />{t("No", "नहीं")}</button>
+        <button className="btn btn-primary min-h-16 text-xl" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "yes" })}><Icon name="check" />{t("Yes", "हाँ")}</button>
+        <button className="btn btn-quiet min-h-16 text-xl" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "no" })}><Icon name="close" />{t("No", "नहीं")}</button>
       </div>
     );
   }
@@ -23,7 +23,7 @@ export function PromptActions({ session, prompt, busy, act }: { session: Session
     return (
       <div className="grid grid-cols-2 gap-3">
         {prompt.options.map((value) => (
-          <button key={String(value)} className="btn btn-primary min-h-18 text-2xl" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "choose", value })}>{showValue(value, spec, lang)}</button>
+          <button key={String(value)} className="btn btn-primary min-h-16 text-2xl" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "choose", value })}>{showValue(value, spec, lang)}</button>
         ))}
         <button className="btn btn-quiet col-span-2" disabled={busy} onClick={() => act({ kind: "confirm", fields, action: "no" })}>{t("None of these", "इनमें से कोई नहीं")}</button>
       </div>

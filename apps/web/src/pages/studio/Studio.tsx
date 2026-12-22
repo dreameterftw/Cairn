@@ -1,14 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { lazy, Suspense, useDeferredValue, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { PasscodeForm } from "../../components/ConsoleShell";
 import { Sheet } from "../../components/Sheet";
-import { ErrorNote, Loading } from "../../components/states";
+import { ErrorNote, Loading, Skeleton } from "../../components/states";
 import { api } from "../../lib/api";
 import { usePick, useText } from "../../lib/prefs";
 import { needsPasscode, review } from "../../lib/review";
 import { studio, type PackProblem, type PackReport } from "../../lib/studio";
-import type { Pack } from "../../lib/types";
+import { PhonePreview } from "./PhonePreview";
+
+const Editor = lazy(() => import("./Editor"));
+const NO_PROBLEMS: PackProblem[] = [];
 
 const DRAFT_KEY = "cairn-studio";
 const EXAMPLE = "Site details:\n- Site name\n- Inspection date\nReadings:\n- Length (m)\n- Oil temperature (°C)\n- Machine type (diesel/electric)\n- Is the guard fitted?\n- Photo of the panel\n- Remarks (optional)";
@@ -20,18 +23,6 @@ function Problems({ problems }: { problems: PackProblem[] }) {
     <ul className="space-y-2">{problems.map((p, i) => (
       <li key={i} className={p.level === "error" ? "text-alert" : ""}><strong>{p.level === "error" ? t("Fix: ", "ठीक करें: ") : t("Consider: ", "सुझाव: ")}</strong><span className="font-mono text-sm">{p.where}</span> {p.message}</li>
     ))}</ul>
-  );
-}
-
-function FlowPreview({ pack }: { pack: Pack }) {
-  const t = useText();
-  const pick = usePick();
-  const kinds = { number: t("number", "संख्या"), text: t("text", "शब्द"), enum: t("choice", "विकल्प"), bool: t("yes or no", "हाँ या नहीं"), date: t("date", "तारीख़"), photo: t("photo", "फ़ोटो") };
-  return (
-    <ol className="space-y-5">{pack.steps.map((s, i) => (
-      <li key={s.id}><h3 className="text-lg">{i + 1}. {pick(s.title)}</h3><p className="text-muted">“{pick(s.prompts)}”</p>
-        <ul className="mt-1 flex flex-wrap gap-2">{s.fields.map((f) => <li key={f.key} className="rounded-full bg-sunk px-3 py-1 text-sm">{pick(f.label)}, {kinds[f.type]}{f.unit && ` (${f.unit})`}{!f.required && `, ${t("optional", "वैकल्पिक")}`}</li>)}</ul></li>
-    ))}</ol>
   );
 }
 
@@ -101,11 +92,16 @@ export default function Studio() {
   const publish = useMutation({ mutationFn: () => review.importPack<PackReport>(source), onSuccess: () => queries.invalidateQueries({ queryKey: ["packs"] }) });
   const edit = (next: string) => { setSource(next); publish.reset(); };
   useEffect(() => { localStorage.setItem(DRAFT_KEY, source); }, [source]);
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get("pack");
+  useEffect(() => {
+    if (wanted) void studio.source(wanted).then((r) => { setSource(r.source); setParams({}, { replace: true }); }, () => undefined);
+  }, [wanted, setParams]);
   if (needsPasscode(publish.error)) return <PasscodeForm />;
   const pack = check.data?.pack ?? null;
   return (
     <>
-      <h1 className="text-4xl">{t("Pack Studio", "पैक स्टूडियो")}</h1>
+      <h1 className="display text-5xl">{t("Pack Studio", "पैक स्टूडियो")}</h1>
       <p className="mt-1 max-w-prose text-muted">{t("A task pack tells Cairn what to ask, what to check and what to refuse. Load a new task here without changing any code.", "टास्क पैक बताता है कि क्या पूछना है, क्या जाँचना है और किस बात से मना करना है। कोड बदले बिना नया काम यहाँ जोड़ें।")}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button className="btn btn-primary" onClick={() => setDrafting(true)}>{t("Start from a checklist", "चेकलिस्ट से शुरू करें")}</button>
@@ -116,10 +112,10 @@ export default function Studio() {
         <label className="btn btn-quiet cursor-pointer has-focus-visible:outline-3">{t("Open a file", "फ़ाइल खोलें")}<input type="file" accept=".yaml,.yml,text/yaml" className="sr-only" onChange={(e) => void e.target.files?.[0]?.text().then(edit)} /></label>
         <button className="btn btn-quiet" disabled={!source} onClick={() => download(source, pack?.id ?? "pack")}>{t("Download", "डाउनलोड")}</button>
       </div>
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div>
-          <label className="block"><span className="font-semibold">{t("Pack file (YAML)", "पैक फ़ाइल (YAML)")}</span>
-            <textarea className="field mt-2 h-[70dvh] whitespace-pre font-mono text-sm leading-relaxed" wrap="off" spellCheck={false} value={source} onChange={(e) => edit(e.target.value)} /></label>
+          <p className="font-semibold">{t("Pack file (YAML)", "पैक फ़ाइल (YAML)")}</p>
+          <Suspense fallback={<Skeleton rows={1} className="mt-2 h-[70dvh]" />}><Editor label={t("Pack file (YAML)", "पैक फ़ाइल (YAML)")} source={source} problems={check.data?.problems ?? NO_PROBLEMS} onEdit={edit} /></Suspense>
         </div>
         <div className="space-y-6">
           <section className="panel">
@@ -130,7 +126,7 @@ export default function Studio() {
             {publish.data?.pack && <p role="status" className="mt-3 font-semibold">{t("Ready. ", "तैयार है। ")}<Link to="/app">{t("Open the worker app", "वर्कर ऐप खोलें")}</Link></p>}
           </section>
           {pack && <section className="panel"><h2 className="mb-3 text-xl">{t("Try it", "आज़माएँ")}</h2><Rehearse source={source} /></section>}
-          {pack && <section className="panel"><h2 className="mb-3 text-xl">{t("What the worker will be asked", "वर्कर से क्या पूछा जाएगा")}</h2><FlowPreview pack={pack} /></section>}
+          {pack && <section className="panel"><h2 className="mb-3 text-xl">{t("What the worker will be asked", "वर्कर से क्या पूछा जाएगा")}</h2><PhonePreview pack={pack} /></section>}
         </div>
       </div>
       {drafting && <DraftSheet onClose={() => setDrafting(false)} onDraft={edit} />}

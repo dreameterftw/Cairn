@@ -7,6 +7,8 @@ const TAP = `registerProcessor("tap", class extends AudioWorkletProcessor {
 const MAX_SECONDS = 60;
 /** In hands-free mode, give up after this long without any speech. A tap starts it again. */
 const WAIT_FOR_SPEECH_SECONDS = 12;
+/** How many recent levels the waveform shows. */
+export const TRACE = 32;
 const NOISY_FLOOR = 0.05;
 const SPEECH_OVER_FLOOR = 3;
 
@@ -33,7 +35,7 @@ function noiseFloor(levels: number[]): number {
 export function useRecorder({ onDone, stopAfterSilence }: Options) {
   const live = useRef<Live | null>(null);
   const [recording, setRecording] = useState(false);
-  const [level, setLevel] = useState(0);
+  const [trace, setTrace] = useState<number[]>([]);
   const [noisy, setNoisy] = useState(false);
   const [problem, setProblem] = useState<"denied" | "unsupported" | null>(null);
 
@@ -43,7 +45,7 @@ export function useRecorder({ onDone, stopAfterSilence }: Options) {
     current?.stream.getTracks().forEach((track) => track.stop());
     void current?.context.close();
     setRecording(false);
-    setLevel(0);
+    setTrace([]);
     return current;
   }, []);
 
@@ -68,7 +70,7 @@ export function useRecorder({ onDone, stopAfterSilence }: Options) {
       current.lastSpeechAt = seconds;
     }
     if (current.levels.length % 12 === 0) {
-      setLevel(Math.min(1, now * 6));
+      setTrace((all) => [...all.slice(1 - TRACE), Math.min(1, now * 6)]);
       setNoisy(floor > NOISY_FLOOR);
     }
     const quietFor = (seconds - current.lastSpeechAt) * 1000;
@@ -98,5 +100,5 @@ export function useRecorder({ onDone, stopAfterSilence }: Options) {
   }, [hear, release]);
 
   useEffect(() => () => void release(), [release]);
-  return { recording, level, noisy, problem, start, stop };
+  return { recording, trace, noisy, problem, start, stop };
 }

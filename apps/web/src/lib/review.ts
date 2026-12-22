@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { ApiError, postJson, request, requestFile } from "./api";
-import type { Bilingual, RecordStatus, Session, SessionStatus, Ticket } from "./types";
+import type { Bilingual, RecordStatus, Session, SessionStatus, Ticket, TrustCounts } from "./types";
 
 export interface QueueItem {
   id: string;
@@ -17,6 +17,7 @@ export interface QueueItem {
   urgent: boolean;
   top_issue: Bilingual | null;
   changed_fields: number;
+  trust: TrustCounts;
 }
 export interface EscalationItem { session_id: string; title: Bilingual; synthetic: boolean; ticket: Ticket }
 export interface Decision {
@@ -37,7 +38,7 @@ export interface PackInsight {
   median_minutes: number | null;
   fields: { field: string; label: Bilingual; missing: number; questioned: number; corrected: number }[];
 }
-export interface Insights { packs: PackInsight[]; expert_questions: Record<string, number>; urgent: number; median_answer_minutes: number | null }
+export interface Insights { packs: PackInsight[]; expert_questions: Record<string, number>; urgent: number; median_answer_minutes: number | null; median_review_minutes: number | null }
 export interface AuditEvent { seq: number; at: string; type: string; payload: Record<string, unknown>; prev_hash: string; hash: string }
 export interface AuditReport {
   intact: boolean;
@@ -73,5 +74,6 @@ export const review = {
   decide: (id: string, decision: Decision) => postJson<Session>(`/review/${id}/decision`, decision, headers()),
   importPack: <T,>(source: string) => postJson<T>("/packs/import", { source }, headers()),
   audit: (id: string) => request<{ events: AuditEvent[]; report: AuditReport }>(`/audit/${id}`),
-  verify: (id: string) => request<AuditReport>(`/audit/${id}/verify`),
+  /** `alter` changes one event in a temporary copy, to show how tampering is found. Demo records only. */
+  verify: (id: string, alter?: number) => request<AuditReport>(`/audit/${id}/verify${alter ? `?alter=${alter}` : ""}`),
 };

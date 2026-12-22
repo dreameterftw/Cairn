@@ -43,7 +43,7 @@ test("a worker completes a record with typing and photos, then sends it", async 
   await page.getByRole("button", { name: "Send for review" }).click();
   await expect(page.getByRole("dialog")).toContainText("still open");
   await page.getByRole("link", { name: "Fix them now" }).click();
-  await page.locator("li").filter({ hasText: "does not match the planned volume" }).getByRole("button").click();
+  await page.locator("li").filter({ hasText: "does not match the planned volume" }).getByRole("button").first().click();
   await expect(page.getByRole("button", { name: "Keep it as it was" })).toBeVisible();
   await page.getByRole("button", { name: "Keep it as it was" }).click();
   await page.goto(`${page.url().replace(/\?.*$/, "")}/dossier`);
@@ -100,6 +100,25 @@ test("yes and no stay on screen when three values are read back on a small phone
   await expect(yes).toBeVisible();
   await page.screenshot({ path: "test-results/shots/worker-9-readback-small.png" });
   const box = (await yes.boundingBox())!;
-  const footer = (await page.locator("footer").boundingBox())!;
-  expect(box.y + box.height).toBeLessThanOrEqual(footer.y);
+  expect(box.y + box.height).toBeLessThanOrEqual(700);
+});
+
+test("swiping an item left moves it to the end, and undo brings it back", async ({ page }) => {
+  await startJob(page);
+  await page.getByRole("link", { name: /open items/ }).click();
+  const first = page.locator("li p.text-lg").first();
+  const name = await first.textContent();
+  await page.waitForTimeout(600); // let the page change finish
+  const card = (await first.boundingBox())!;
+  await page.mouse.move(card.x + 200, card.y + 10);
+  await page.mouse.down();
+  for (let x = 200; x >= 20; x -= 20) {
+    await page.mouse.move(card.x + x, card.y + 10);
+    await page.waitForTimeout(20); // a finger moves over several frames
+  }
+  await page.mouse.up();
+  await expect(page.getByText("Moved to the end. Still open.")).toBeVisible();
+  await expect(first).not.toHaveText(name!);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(first).toHaveText(name!);
 });

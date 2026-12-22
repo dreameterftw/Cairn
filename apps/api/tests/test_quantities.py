@@ -162,6 +162,12 @@ def test_everyday_units(text: str, value: float, unit: str):
     assert [(q.value, q.unit) for q in parse_quantities(text)] == [(value, unit)]
 
 
+def test_silent_h_in_spoken_teens():
+    heard = ["बारा", "पंद्रा", "सोला", "अठारा"]
+    assert [parse_quantities(w)[0].value for w in heard] == [12, 15, 16, 18]
+    assert not parse_quantities("तेरा")
+
+
 def test_separate_lengths_are_not_joined():
     assert [q.value for q in parse_quantities("12 meter, 30 cm")] == [12, 30]
 

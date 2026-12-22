@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, OfflineError, sendAction, type Action } from "./api";
 import { db } from "./db";
 import { useQueue } from "./queue";
@@ -25,6 +25,9 @@ export function useSession(id: string) {
   const waiting = queue.items.filter((i) => i.sessionId === id);
   const query = useQuery({ queryKey: ["session", id], queryFn: () => readSession(id), networkMode: "always" });
 
+  /** Words of the recording being processed, as they are recognised. */
+  const [hearing, setHearing] = useState("");
+
   const store = useCallback((session: Session) => {
     queries.setQueryData(["session", session.id], session);
     void db.put("sessions", session);
@@ -38,7 +41,7 @@ export function useSession(id: string) {
         return null;
       }
       try {
-        return await sendAction(id, a, crypto.randomUUID());
+        return await sendAction(id, a, crypto.randomUUID(), (words) => setHearing((all) => `${all} ${words}`.trim()));
       } catch (error) {
         if (!(error instanceof OfflineError)) throw error;
         await useQueue.getState().add(id, a);
@@ -46,6 +49,7 @@ export function useSession(id: string) {
       }
     },
     onSuccess: (session) => { if (session) store(session); },
+    onSettled: () => setHearing(""),
   });
 
   const { flush, load } = queue;
@@ -57,5 +61,5 @@ export function useSession(id: string) {
     return () => { window.removeEventListener("online", send); clearInterval(timer); };
   }, [flush, load, store]);
 
-  return { query, session: query.data, act: action.mutateAsync, busy: action.isPending, error: action.error, waiting };
+  return { query, session: query.data, act: action.mutateAsync, busy: action.isPending, doing: action.isPending ? action.variables : undefined, hearing, error: action.error, waiting };
 }

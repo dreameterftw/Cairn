@@ -1,36 +1,51 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import * as m from "motion/react-m";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Icon } from "../../components/Icon";
 import { ErrorNote, Loading } from "../../components/states";
+import { Waveform } from "../../components/Waveform";
 import { API } from "../../lib/api";
-import { runScenario, scenarios, type Scenario, type Step, type StepResult } from "../../lib/demo";
+import { runScenario, scenarios, type Outcome, type Scenario, type Step, type StepResult } from "../../lib/demo";
 import { usePick, useText } from "../../lib/prefs";
 import { STRESS } from "../../lib/stress";
 
 function Input({ step }: { step: Step }) {
   const t = useText();
-  if (step.do === "photo") return <img src={`${API}/demo/files/photos/${step.file}`} alt={t("Synthetic demo drawing", "कृत्रिम डेमो चित्र")} className="mt-2 h-36 rounded-xl" />;
-  if (step.do === "audio") return <p className="mt-1 text-muted">{t("Clip: ", "क्लिप: ")}{step.file} <span className="text-sm">({t("tones and noise with a scripted transcript, not real speech", "असली आवाज़ नहीं, लिखे हुए शब्दों वाली ध्वनि")})</span></p>;
+  if (step.do === "photo") return <img src={`${API}/demo/files/photos/${step.file}`} alt={t("Synthetic demo drawing", "कृत्रिम डेमो चित्र")} className="mt-3 max-h-56 rounded-xl" />;
+  if (step.do === "audio") return <><Waveform src={`${API}/demo/files/audio/${step.file}`} /><p className="mt-2 text-sm text-muted">{t("Tones and noise with a scripted transcript, not real speech.", "असली आवाज़ नहीं, लिखे हुए शब्दों वाली ध्वनि।")}</p></>;
   const said = step.text ?? step.question ?? (step.values && Object.entries(step.values).map(([k, v]) => `${k}: ${v}`).join(", "));
-  return said ? <p className="mt-1 text-lg">“{said}”</p> : null;
+  return said ? <p className="mt-2 text-xl">“{said}”</p> : null;
 }
 
-function Result({ result }: { result: StepResult }) {
+function CheckRow({ outcome }: { outcome: Outcome }) {
+  const t = useText();
+  const pick = usePick();
+  const { check, actual, passed } = outcome;
+  return (
+    <tr>
+      <td className={`font-semibold ${passed ? "text-ok-ink" : "text-alert"}`}><span className="flex gap-2"><span aria-label={passed ? t("As expected", "जैसा चाहिए था") : t("Not as expected", "जैसा चाहिए था वैसा नहीं")}>{passed ? "✓" : "✗"}</span>{pick(check.means)}</span></td>
+      <td className="font-mono text-xs">{JSON.stringify("contains" in check ? check.contains : check.equals)}</td>
+      <td className="font-mono text-xs">{JSON.stringify(actual)}</td>
+    </tr>
+  );
+}
+
+function Result({ result, index }: { result: StepResult; index: number }) {
   const t = useText();
   const pick = usePick();
   return (
-    <li className="settle border-l-4 border-line py-1 pl-5">
-      <p className="font-semibold">{pick(result.step.note)}</p>
-      <Input step={result.step} />
-      {result.reply && <p className="mt-2 rounded-2xl bg-sunk px-4 py-2">{pick(result.reply)}</p>}
-      <ul className="mt-2 space-y-1">
-        {result.outcomes.map((o) => (
-          <li key={o.check.path + String(o.check.equals)} className={o.passed ? "" : "font-semibold text-alert"}>
-            {o.passed ? "✓" : "✗"} {pick(o.check.means)} <span className="font-mono text-xs text-muted">{o.check.path} = {JSON.stringify(o.actual)}{!o.passed && ` ${t("expected", "अपेक्षित")} ${JSON.stringify(o.check.equals ?? o.check.contains)}`}</span>
-          </li>
-        ))}
-      </ul>
-    </li>
+    <m.li initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="placard grid overflow-hidden md:grid-cols-2">
+      <div className="p-5"><p className="accession">{t("Input", "इनपुट")} {index + 1}</p><p className="mt-1 font-semibold">{pick(result.step.note)}</p><Input step={result.step} /></div>
+      <div className="border-line bg-sunk p-5 max-md:border-t md:border-l">
+        <p className="accession">{t("Cairn", "Cairn")}</p>
+        {result.reply && <p className="mt-1 text-lg">{pick(result.reply)}</p>}
+        <div className="table-wrap mt-3"><table className="text-sm">
+          <thead><tr><th>{t("Behaviour", "व्यवहार")}</th><th>{t("Expected", "अपेक्षित")}</th><th>{t("Actual", "असल")}</th></tr></thead>
+          <tbody>{result.outcomes.map((o) => <CheckRow key={o.check.path + String(o.check.equals)} outcome={o} />)}</tbody>
+        </table></div>
+      </div>
+    </m.li>
   );
 }
 
@@ -46,16 +61,19 @@ function Runner({ scenario, autoStart }: { scenario: Scenario; autoStart: boolea
   const checks = results.flatMap((r) => r.outcomes);
   const passed = checks.filter((c) => c.passed).length;
   return (
-    <section id={scenario.id} className="scroll-mt-6 border-t-2 border-line py-7">
+    <section id={scenario.id} className="scroll-mt-24 border-t border-line py-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><h2 className="text-2xl">{pick(scenario.title)}</h2>{about && <p className="text-muted">{t(about.enBody, about.hiBody)}</p>}</div>
+        <div><h2 className="text-4xl">{pick(scenario.title)}</h2>{about && <p className="mt-2 text-muted">{t(about.enBody, about.hiBody)}</p>}</div>
         <button className="btn btn-primary" disabled={run.isPending} onClick={() => mutate()}>{run.isPending ? t("Running…", "चल रहा है…") : run.data ? t("Run again", "फिर चलाएँ") : t("Run", "चलाएँ")}</button>
       </div>
-      {results.length > 0 && <ol className="mt-5 space-y-5">{results.map((r, i) => <Result key={i} result={r} />)}</ol>}
+      {results.length > 0 && <ol className="mt-6 space-y-4">{results.map((r, i) => <Result key={i} result={r} index={i} />)}</ol>}
       {run.isError && <div className="mt-4"><ErrorNote error={run.error} /></div>}
       {run.data && (
-        <p role="status" className="mt-5 text-lg"><strong>{t(`${passed} of ${checks.length} checks behaved as expected.`, `${checks.length} में से ${passed} जाँच सही रहीं।`)}</strong>{" "}
-          <Link to={`/app/s/${run.data}/dossier`}>{t("See the report", "रिपोर्ट देखें")}</Link>{", "}<Link to={`/audit/${run.data}`}>{t("see the audit trail", "ऑडिट ट्रेल देखें")}</Link></p>
+        <div role="status" className="mt-5 flex flex-wrap items-center gap-3">
+          <strong className="mr-2 flex items-center gap-2 text-lg"><Icon name={passed === checks.length ? "check" : "alert"} />{t(`${passed} of ${checks.length} checks behaved as expected.`, `${checks.length} में से ${passed} जाँच सही रहीं।`)}</strong>
+          <Link className="btn btn-quiet text-sm" to={`/app/s/${run.data}/dossier`}>{t("See the report", "रिपोर्ट देखें")}</Link>
+          <Link className="btn btn-quiet text-sm" to={`/audit/${run.data}`}>{t("Try to tamper with it", "छेड़छाड़ करके देखें")}</Link>
+        </div>
       )}
     </section>
   );
@@ -68,14 +86,13 @@ export default function Demo() {
   const list = useQuery({ queryKey: ["scenarios"], queryFn: scenarios });
   useEffect(() => { if (list.data && wanted) document.getElementById(wanted)?.scrollIntoView(); }, [list.data, wanted]);
   return (
-    <article className="mx-auto max-w-4xl px-5 pb-20 pt-8">
-      <h1 className="text-5xl">{t("Stress lab", "स्ट्रेस लैब")}</h1>
-      <p className="mt-4 max-w-prose text-xl text-muted">{t("Each run creates a real record through the same API the worker app uses. Everything fed in is synthetic.", "हर बार वर्कर ऐप वाले API से एक असली रिकॉर्ड बनता है। डाला गया सारा डेटा कृत्रिम है।")}</p>
-      <div className="mt-8">
-        {list.isPending && <Loading />}
-        {list.isError && <ErrorNote error={list.error} onRetry={() => void list.refetch()} />}
-        {list.data?.map((s) => <Runner key={s.id} scenario={s} autoStart={wanted === s.id} />)}
-      </div>
+    <article className="mx-auto max-w-6xl px-5 pb-20 pt-16">
+      <h1 className="text-title">{t("Stress lab", "स्ट्रेस लैब")}</h1>
+      <p className="mt-5 max-w-prose text-lead text-muted">{t("Each run creates a real record through the same API the worker app uses. Everything fed in is a synthetic fixture.", "हर बार वर्कर ऐप वाले API से एक असली रिकॉर्ड बनता है। डाला गया सारा डेटा कृत्रिम है।")}</p>
+      <nav aria-label={t("Conditions", "हालात")} className="mb-10 mt-8 flex flex-wrap gap-2">{list.data?.map((s) => <a key={s.id} className="btn btn-quiet text-sm" href={`#${s.id}`}>{t(s.title.en, s.title.hi)}</a>)}</nav>
+      {list.isPending && <Loading />}
+      {list.isError && <ErrorNote error={list.error} onRetry={() => void list.refetch()} />}
+      {list.data?.map((s) => <Runner key={s.id} scenario={s} autoStart={wanted === s.id} />)}
     </article>
   );
 }

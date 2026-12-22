@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from cairn import assess, extract, flow, guard, llm, ocr, photo
 from cairn import messages as msg
-from cairn.asr import MockAsr, build_asr
+from cairn.asr import MockAsr, OnPart, build_asr
 from cairn.audio import assess_audio
 from cairn.audit import ChainReport, verify
 from cairn.config import Settings
@@ -195,9 +195,16 @@ class CairnService:
             reply=reply,
         )
 
-    def audit(self, session_id: str) -> AuditReport:
+    def audit(self, session_id: str, alter: int | None = None) -> AuditReport:
+        """`alter` checks a copy with one event changed. The stored record is never touched."""
         session, _ = self.store.load(session_id)
         events = self.store.events(session_id)
+        if alter is not None:
+            if not session.synthetic or not 1 <= alter <= len(events):
+                raise NotAllowed("Only an event in a demo record can be altered for this test")
+            changed = events[alter - 1]
+            payload = {**changed.payload, "altered_for_demo": True}
+            events[alter - 1] = changed.model_copy(update={"payload": payload})
         chain = verify(events)
         matches = bool(events) and events[-1].payload.get("state") == state_digest(session)
         return AuditReport(
@@ -239,13 +246,14 @@ class CairnService:
         focus: list[str],
         replace: bool,
         request_id: str | None,
+        on_part: OnPart | None = None,
     ) -> SessionView:
         session, source = self.store.load(session_id)
         quality = assess_audio(audio)
         if quality.verdict in NO_SPEECH:
             return self._unheard(session_id, quality, request_id)
         asr = self.demo_asr if session.synthetic else self.asr
-        heard = asr.transcribe(audio, session.lang, spoken_words(parse_pack(source)))
+        heard = asr.transcribe(audio, session.lang, spoken_words(parse_pack(source)), on_part)
         turn = Turn(
             source="voice",
             text=normalize(heard.text),

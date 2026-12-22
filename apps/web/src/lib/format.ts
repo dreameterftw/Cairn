@@ -8,6 +8,9 @@ export function clock(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
+/** A whole number of minutes, or "<1" so a quick job does not read as zero. */
+export const minutes = (value: number | null) => (value === null ? null : value < 1 ? "<1" : Math.round(value));
+
 export function when(iso: string, lang: Lang): string {
   return new Date(iso).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" });
 }

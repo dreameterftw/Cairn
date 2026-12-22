@@ -292,6 +292,7 @@ def main() -> None:
     }  # fmt: skip
     write_json("results.json", data)
     (HERE / "RESULTS.md").write_text(report(data), encoding="utf-8", newline="\n")
+    sys.stdout.reconfigure(encoding="utf-8")
     print(report(data))
 
 

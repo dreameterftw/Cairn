@@ -78,3 +78,38 @@ test("insights show what goes missing and export a spreadsheet", async ({ page, 
   await page.getByRole("button", { name: /Download spreadsheet/ }).first().click();
   expect(readFileSync(await (await download).path(), "utf8")).toContain("Record,Synthetic demo");
 });
+
+test("a tampered copy breaks the chain, and the real record stays intact", async ({ page, request }) => {
+  const id = await submitted(request);
+  await page.goto(`/audit/${id}`);
+  await page.getByRole("button", { name: "Show what tampering looks like" }).click();
+  await expect(page.getByText(/was changed after it was recorded/)).toBeVisible();
+  await expect(page.getByText("The stored record is untouched.")).toBeVisible();
+  await page.getByRole("button", { name: "Verify integrity" }).click();
+  await expect(page.getByText(/events are in order and unchanged/)).toBeVisible();
+});
+
+test("the console works from the keyboard", async ({ page, request }) => {
+  const id = await submitted(request);
+  await page.goto("/review?show=all&demo=yes");
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.keyboard.press("j");
+  await expect(page.locator("tr[aria-current]")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Facts" })).toBeVisible();
+
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill(`audit ${id.slice(-6)}`);
+  await expect(page.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/audit/${id}`));
+});
+
+test("a stray A key never files a record", async ({ page, request }) => {
+  const id = await submitted(request);
+  await page.goto(`/review/${id}`);
+  await expect(page.getByText("Complete enough to file. Not a safety approval.")).toBeVisible();
+  await page.keyboard.press("a");
+  await expect(page.getByRole("button", { name: "Accept for record" })).toBeFocused();
+  expect((await (await request.get(`/api/sessions/${id}`)).json()).status).toBe("SUBMITTED");
+});

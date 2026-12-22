@@ -40,6 +40,8 @@ sequenceDiagram
 | `assess.py` | Works out trust, issues and status on every read |
 | `photo.py`, `audio.py` | Check blur, exposure, reuse, faces and noise |
 | `audit.py`, `proof.py` | Hash chain and exportable proof file |
+| `asr.py`, `stream.py` | Speech recognition, and showing words as they are heard |
+| `seed.py` | Labelled example records for demo servers |
 | `insights.py` | Counts across records, and spreadsheet export |
 | `service.py`, `review.py` | Worker and reviewer actions |
 

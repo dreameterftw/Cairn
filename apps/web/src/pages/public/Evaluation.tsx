@@ -50,7 +50,7 @@ function Speech({ t, runs }: { t: T; runs: SpeechRun[] }) {
   const names: Record<string, string> = { en: t("English", "अंग्रेज़ी"), hi: t("Hindi", "हिंदी"), hinglish: t("Hinglish", "हिंग्लिश") };
   return (
     <section className="mt-16">
-      <h2 className="text-3xl">{t("Speech recognition", "आवाज़ पहचान")}</h2>
+      <h2 className="text-4xl">{t("Speech recognition", "आवाज़ पहचान")}</h2>
       {rows.length === 0 && <p className="mt-3">{t("Not run.", "नहीं चलाया गया।")}</p>}
       {rows.length > 0 && (
         <div className="table-wrap mt-6" tabIndex={0} role="region" aria-label={t("Speech recognition", "आवाज़ पहचान")}><table>
@@ -67,7 +67,7 @@ function Failures({ t, data }: { t: T; data: EvalResults }) {
   const rows = (["holdout", "development"] as const).flatMap((set) => data[set].failures.map((f) => ({ ...f, set })));
   return (
     <section className="mt-16">
-      <h2 className="text-3xl">{t("Failures", "नाकामियाँ")}</h2>
+      <h2 className="text-4xl">{t("Failures", "नाकामियाँ")}</h2>
       <p className="mt-3 max-w-prose text-muted">{t("Every case that went wrong, with nothing removed.", "हर ग़लत नतीजा, कुछ भी हटाए बिना।")}</p>
       <div className="table-wrap mt-6" tabIndex={0} role="region" aria-label={t("Failures", "नाकामियाँ")}>
         <table>
@@ -84,7 +84,7 @@ function Failures({ t, data }: { t: T; data: EvalResults }) {
 function Rounds({ t, data }: { t: T; data: EvalResults }) {
   return (
     <section className="mt-16">
-      <h2 className="text-3xl">{t("Earlier blind rounds", "पहले के दौर")}</h2>
+      <h2 className="text-4xl">{t("Earlier blind rounds", "पहले के दौर")}</h2>
       <p className="mt-3 max-w-prose">{t(
         "Each round used new sentences. We fixed what failed, then tested again on sentences the engine had not seen. The rounds differ in difficulty, so do not read them as a trend.",
         "हर दौर में नए वाक्य थे। जो ग़लत हुआ उसे सुधारा, फिर नए अनदेखे वाक्यों पर जाँचा। हर दौर की कठिनाई अलग थी, इसलिए इन्हें सुधार का रुझान न मानें।",
@@ -106,7 +106,7 @@ function Results({ t, data }: { t: T; data: EvalResults }) {
   ];
   return (
     <>
-      <p className="mb-10 max-w-prose text-xl text-muted">{t(
+      <p className="mb-10 max-w-prose text-lead text-muted">{t(
         `${data.holdout.cases} typed sentences the engine had never seen. They were written by a separate AI agent that saw only the task packs, and were run once. No real worker said them, so expect lower scores on site.`,
         `${data.holdout.cases} लिखे हुए वाक्य जो इंजन ने पहले नहीं देखे थे। इन्हें एक अलग AI एजेंट ने केवल टास्क पैक देखकर लिखा और एक ही बार चलाया गया। ये असली वर्कर के शब्द नहीं हैं, इसलिए साइट पर नतीजे कम हो सकते हैं।`,
       )}</p>
@@ -117,7 +117,7 @@ function Results({ t, data }: { t: T; data: EvalResults }) {
       )}</p>
       <dl className="mt-14 grid gap-8 sm:grid-cols-2">
         {facts.map(([name, value, note]) => (
-          <div key={name}><dt className="font-semibold">{name}</dt><dd><span className="text-3xl font-bold">{value}</span><p className="mt-1 text-muted">{note}</p></dd></div>
+          <div key={name}><dt className="font-semibold">{name}</dt><dd><span className="display text-5xl">{value}</span><p className="mt-1 text-muted">{note}</p></dd></div>
         ))}
       </dl>
       <Speech t={t} runs={Object.values(data.speech)} />
@@ -133,8 +133,8 @@ export default function Evaluation() {
   const { data, error, refetch } = useQuery({ queryKey: ["evaluation"], queryFn: () => request<EvalResults>("/eval/results") });
   const notRun = error instanceof ApiError && error.status === 404;
   return (
-    <article className="mx-auto max-w-5xl px-5 pb-20 pt-8">
-      <h1 className="mb-6 text-5xl">{t("Evaluation", "मूल्यांकन")}</h1>
+    <article className="mx-auto max-w-6xl px-5 pb-24 pt-16">
+      <h1 className="mb-6 text-title">{t("Evaluation", "मूल्यांकन")}</h1>
       {data && <Results t={t} data={data} />}
       {!data && !error && <Loading />}
       {notRun && <Empty title={t("Not run yet", "अभी नहीं चलाया गया")}>{t("Results appear here only after the evaluation has actually been run.", "नतीजे यहाँ तभी दिखेंगे जब मूल्यांकन सच में चलाया जाएगा।")}</Empty>}

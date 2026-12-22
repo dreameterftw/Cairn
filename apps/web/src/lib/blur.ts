@@ -18,21 +18,28 @@ export function laplacianVariance(grey: Float32Array, width: number, height: num
   return n ? squares / n - (sum / n) ** 2 : 0;
 }
 
+/** Sharpness of an image or a live camera frame. */
+export function sharpness(image: CanvasImageSource, width: number, height: number, side = SIDE): number | null {
+  const scale = Math.min(1, side / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const grey = new Float32Array(canvas.width * canvas.height);
+  for (let i = 0; i < grey.length; i++) grey[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+  return laplacianVariance(grey, canvas.width, canvas.height);
+}
+
+export const isBlurred = (score: number | null) => score !== null && score < LIKELY_BLURRED;
+
 /** Quick check on the phone before uploading. The server's result is the one that counts. */
 export async function looksBlurred(file: Blob): Promise<boolean> {
   try {
     const image = await createImageBitmap(file);
-    const scale = Math.min(1, SIDE / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
-    const context = canvas.getContext("2d");
-    if (!context) return false;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-    const grey = new Float32Array(canvas.width * canvas.height);
-    for (let i = 0; i < grey.length; i++) grey[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-    return laplacianVariance(grey, canvas.width, canvas.height) < LIKELY_BLURRED;
+    return isBlurred(sharpness(image, image.width, image.height));
   } catch {
     return false;
   }

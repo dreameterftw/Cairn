@@ -23,6 +23,8 @@ Open http://localhost:5173. The **Stress lab** replays five hard conditions thro
 
 With Docker, run `docker compose up --build` and open http://localhost:8080.
 
+![Landing page](design/screenshots/landing-1280.jpg)
+
 ## What it does
 
 - **Understands everyday speech.** "Lambai dhai meter, nahi, teen meter" records 3 m and keeps the corrected 2.5 m in the history.
@@ -30,7 +32,8 @@ With Docker, run `docker compose up --build` and open http://localhost:8080.
 - **Knows its limits.** It answers no questions. Safety, engineering, medical, legal and money questions go to a person.
 - **Flags danger.** A button on every job screen offers a 112 call first, then sends an urgent report to the reviewer. Hazards mentioned in speech are flagged too, when Cairn recognises the wording.
 - **Works offline.** Actions wait on the phone and are sent once the connection returns.
-- **Shows its proof.** Reviewers see each value beside its source. Every change is in a hash-chained audit trail, and a record can be exported and [checked offline](tools/verify_proof.py).
+- **Shows its proof.** Reviewers see each value beside its source. Every change is in a hash-chained audit trail, and a record can be exported and [checked offline](tools/verify_proof.py). On demo records, a button alters a copy so you can watch the check fail.
+- **Quick for reviewers.** The console works from the keyboard: J and K move through items, and Ctrl+K jumps to any record or page.
 - **Shows what goes wrong.** Insights lists the items most often missing or corrected, and exports records to a spreadsheet. It never names or ranks workers.
 - **Adapts without code.** Each task is a YAML pack. Pack Studio drafts one from a pasted checklist and rehearses it.
 
@@ -46,11 +49,20 @@ With Docker, run `docker compose up --build` and open http://localhost:8080.
 
 Of the 16 values it missed, 15 were left blank for the worker to fill in. One was recorded wrongly, and a vague length that should have stayed blank was filled in.
 
-No real workers were recorded, and Hindi speech has **not been measured yet**. English speech from computer voices gave 24 of 24 values, or 22 of 24 with loud steady noise. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
+**Speech** was tested with the free Whisper small model:
+
+| Voice | Values correct | Wrong values |
+|---|---|---|
+| Computer voices, English | 24 of 24 | 0 |
+| Computer voices, English, loud steady noise | 22 of 24 | 0 |
+| One person, English, quiet room | 8 of 12 | 0 |
+| One person, Hinglish, quiet room | 1 of 10 | 0 |
+
+**Hinglish speech does not work well enough yet.** Cairn asked again and stored nothing wrong, but a worker would end up typing. No workers on a real site were recorded. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
 
 ## What is not finished
 
-- **Hindi speech is unproven.** Whisper runs locally and works on English test voices. Hindi still needs testing with real speakers. The Sarvam adapter has not been tested, and IndicConformer is a stub.
+- **Hindi speech is weak.** The small Whisper model misheard most Hinglish sentences. The server can use a separate Hindi model, but none has been tested. The Sarvam adapter has not been tested, and IndicConformer is a stub.
 - **Speech recognition is off by default.** Without it, only the bundled demo clips are understood. See [how to turn it on](docs/DEPLOYMENT.md#real-speech-recognition).
 - **The optional language model** has been tested only with simulated replies.
 - **Some hazards told as plain statements are missed.** In our test, a worker's electric shock ("mujhe jhatka laga") was not flagged. The Danger button does not depend on wording.
@@ -58,4 +70,4 @@ No real workers were recorded, and Hindi speech has **not been measured yet**. E
 
 ## Documents
 
-[Design brief](docs/DESIGN_BRIEF.md) · [Architecture](docs/ARCHITECTURE.md) · [Authority](docs/AUTHORITY.md) · [Data](docs/DATA_MINIMISATION.md) · [Cost](docs/COST.md) · [Competitors](docs/COMPETITORS.md) · [Deployment](docs/DEPLOYMENT.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Decisions](DECISIONS.md)
+[Screenshots](design/screenshots) · [Design brief](docs/DESIGN_BRIEF.md) · [Architecture](docs/ARCHITECTURE.md) · [Authority](docs/AUTHORITY.md) · [Data](docs/DATA_MINIMISATION.md) · [Cost](docs/COST.md) · [Competitors](docs/COMPETITORS.md) · [Deployment](docs/DEPLOYMENT.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Decisions](DECISIONS.md)

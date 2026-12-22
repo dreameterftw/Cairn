@@ -9,6 +9,7 @@ from statistics import median
 from pydantic import BaseModel
 
 from cairn import assess
+from cairn.audit import Event
 from cairn.models import FactView, Session
 from cairn.pack import Bilingual, Pack
 from cairn.service import parse_pack
@@ -51,6 +52,8 @@ class Insights(BaseModel):
     expert_questions: dict[str, int]
     urgent: int
     median_answer_minutes: float | None
+    median_review_minutes: float | None
+    """From sending a record to the reviewer's decision."""
 
 
 def _minutes(start: str, end: str) -> float:
@@ -119,16 +122,30 @@ class _Tally:
         )
 
 
+def _review_times(events: list[Event]) -> list[float]:
+    times, sent_at = [], None
+    for event in events:
+        if event.type == "submitted":
+            sent_at = event.at
+        elif event.type in ("returned", "accepted_for_record") and sent_at:
+            times.append(_minutes(sent_at, event.at))
+            sent_at = None
+    return times
+
+
 def build_insights(store: Store, include_demo: bool) -> Insights:
     tallies: dict[str, _Tally] = {}
     tickets = []
+    review_times: list[float] = []
     for session, source in store.list_sessions():
         if session.synthetic and not include_demo:
             continue
         pack = parse_pack(source)
         tallies.setdefault(pack.id, _Tally(pack)).add(session, pack, store)
         tickets += session.tickets
+        review_times += _review_times(store.events(session.id))
     return Insights(
+        median_review_minutes=_middle(review_times),
         packs=[t.report() for t in sorted(tallies.values(), key=lambda t: -t.records)],
         expert_questions=dict(Counter(t.category for t in tickets).most_common()),
         urgent=sum(t.urgent for t in tickets),

@@ -37,5 +37,15 @@
 | 33 | Spelling rules are loose for Hindi loan words | Speech recognisers spell "filter" and "pressure" many ways |
 | 34 | Insights never show workers | The aim is to fix checklists and training, not to rank people |
 | 35 | Recordings go to Whisper as samples, read by our own WAV code | The bundled audio library was incompatible, so every real recording failed |
-| 36 | Whisper is given the task's field names, never numbers | It heard "width" as "with". Hinting numbers could invent values. Clips with no speech still gave no text |
-| 37 | Hindi scores need human recordings | The English voices on the dev machine garble Hindi |
+| 36 | Whisper is given the task's field names, never numbers | It heard "width" as "with". Hinting numbers could invent values. Used for English only, because the hints made Hindi worse |
+| 37 | Hindi was scored on one person's recordings, and only scores are published | The English voices on the dev machine garble Hindi. A voice is personal data |
+| 38 | When speech recognition repeats itself, the worker is asked again | One rambling clip would have stored a slump of 1. This costs some correct Hindi values |
+| 39 | Hindi can use its own speech model | The general small model got 1 of 10 Hinglish values |
+| 40 | The tampering demo alters a copy in memory, on demo records only | The check is real, and stored events are never touched |
+| 41 | Words appear while speech is being read, but values wait for the checks | The wait feels shorter, and nothing unverified looks final |
+| 42 | Badges show "Checking", never an early "Verified" | A tick that might be taken back would break the promise |
+| 43 | Example records load only when `SEED_DEMO` is on and the server is empty | A demo needs content. Real servers must never get any |
+| 44 | Photos use the phone's own camera by default | A live preview in the browser loses the photo's date and location |
+| 45 | Motion handles scroll effects, so GSAP is not used | One library is enough, and pages stay light |
+| 46 | The facts table is not virtualised | Packs have tens of items, not thousands |
+| 47 | The painting is hosted with the site and credited | It is CC0 at The Met. Loading it from elsewhere would share visitors' addresses |

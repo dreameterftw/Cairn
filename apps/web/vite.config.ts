@@ -19,8 +19,8 @@ export default defineConfig({
         start_url: "/app",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#eae8e4",
-        theme_color: "#2a2724",
+        background_color: "#0e0b09",
+        theme_color: "#0e0b09",
         icons: [
           { src: "/cairn.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
           { src: "/cairn-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
@@ -28,6 +28,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        // The worker app must open offline. Public artwork, other alphabets and the pack editor need not.
+        globIgnores: ["**/*{cyrillic,greek,vietnamese,latin-ext}*", "**/{Editor,Design,Landing}-*"],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

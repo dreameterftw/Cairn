@@ -1,0 +1,80 @@
+# Synthetic demo records for the reviewer console. Loaded only when SEED_DEMO=true and the
+# server has no records. They go through the same engine as real ones, and are marked synthetic.
+- pack: pre_pour_record
+  lang: hinglish
+  steps:
+    - { do: text, text: grid B4 }
+    - { do: photo, field: formwork_photo, file: formwork.jpg }
+    - { do: photo, field: rebar_photo, file: rebar.jpg }
+    - { do: audio, file: noisy_hinglish.wav, focus: [length, width, depth] }
+    - { do: confirm, fields: [length, width, depth] }
+    - { do: text, text: volume 9 cubic meter, focus: [planned_volume] }
+    - { do: confirm, fields: [planned_volume] }
+    - { do: skip, field: slump, reason: I do not have the tool }
+    - { do: audio, file: hindi_crew.wav, focus: [crew_count] }
+    - { do: submit }
+
+- pack: ac_service_visit
+  lang: en
+  steps:
+    - { do: text, text: "split AC, return 26 degree, supply 13 degree, pressure 70 psi" }
+    - { do: photo, field: label_photo, file: slump.jpg }
+    - { do: confirm, fields: [return_temp, supply_temp, gas_pressure] }
+    - { do: text, text: I cleaned the filter, focus: [filter_cleaned] }
+    - { do: text, text: there is no leak, focus: [leak_seen] }
+    - { do: submit }
+
+- pack: pre_pour_record
+  lang: hi
+  steps:
+    - { do: text, text: ग्रिड C2 }
+    - { do: photo, field: rebar_photo, file: rebar.jpg }
+    - { do: text, text: "लंबाई बारह मीटर, चौड़ाई तीन मीटर" }
+    - { do: text, text: "ढलाई कर दें?" }
+    - { do: submit }
+
+- pack: ac_service_visit
+  lang: hinglish
+  steps:
+    - { do: text, text: split AC hai }
+    - { do: ask, question: Bare electric wire near the unit, urgent: true }
+    - { do: submit }
+
+- pack: pre_pour_record
+  lang: en
+  steps:
+    - { do: text, text: grid A1 }
+    - { do: photo, field: formwork_photo, file: formwork.jpg }
+    - { do: photo, field: rebar_photo, file: rebar.jpg }
+    - { do: text, text: "length 10 meter, width 4 meter, depth 0.2 meter, volume 8 cubic meter" }
+    - { do: confirm, fields: [length, width, depth, planned_volume] }
+    - { do: text, text: slump 120 mm }
+    - { do: confirm, fields: [slump] }
+    - { do: photo, field: slump, file: slump.jpg }
+    - { do: text, text: crew 12 people }
+    - { do: confirm, fields: [crew_count] }
+    - { do: submit }
+    - { do: review, action: accept, note: Complete enough to file }
+
+- pack: pre_pour_record
+  lang: hinglish
+  steps:
+    - { do: text, text: grid D3 }
+    - { do: photo, field: formwork_photo, file: formwork.jpg }
+    - { do: text, text: length 12 nahi 14 meter }
+    - { do: submit }
+    - { do: review, action: return, note: Please add the width and depth, fields: [width, depth] }
+
+- pack: ac_service_visit
+  lang: hi
+  steps:
+    - { do: text, text: "स्प्लिट एसी है, रिटर्न 27 डिग्री" }
+
+- pack: pre_pour_record
+  lang: en
+  steps:
+    - { do: text, text: "length 9 meter, width 3 meter, depth 0.2 meter" }
+    - { do: form, values: { length: 11 m } }
+    - { do: ask, question: "Can we remove the formwork tomorrow?" }
+    - { do: submit }
+    - { do: review, action: resolve_escalation, note: I will inspect it first, answered_by: Site engineer }

@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { PasscodeForm } from "../../components/ConsoleShell";
 import { Empty, ErrorNote, Loading } from "../../components/states";
+import { minutes } from "../../lib/format";
 import { usePick, useText } from "../../lib/prefs";
 import { needsPasscode, review, usePasscode, type Insights as Data, type PackInsight } from "../../lib/review";
 
@@ -23,17 +24,17 @@ function PackSection({ pack, demo }: { pack: PackInsight; demo: boolean }) {
     [t("Complete now", "अभी पूरे"), pack.complete],
     [t("Sent back at least once", "कम से कम एक बार लौटाए"), pack.sent_back],
     [t("Problems caught on site", "साइट पर पकड़ी दिक्कतें"), pack.caught_on_site],
-    [t("Typical time to finish", "पूरा करने का आम समय"), pack.median_minutes === null ? "–" : t(`${pack.median_minutes} min`, `${pack.median_minutes} मिनट`)],
+    [t("Typical time to finish", "पूरा करने का आम समय"), pack.median_minutes === null ? "–" : t(`${minutes(pack.median_minutes)} min`, `${minutes(pack.median_minutes)} मिनट`)],
   ];
   return (
-    <section className="border-t-2 border-line pt-6">
+    <section className="border-t border-line pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl">{pick(pack.title)}</h2>
         <button className="btn btn-quiet" disabled={download.isPending} onClick={() => download.mutate()}>{t("Download spreadsheet (CSV)", "स्प्रेडशीट डाउनलोड करें (CSV)")}</button>
       </div>
       {download.isError && <div className="mt-3"><ErrorNote error={download.error} /></div>}
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
-        {facts.map(([name, value]) => <div key={name} className="flex flex-col-reverse justify-end"><dt className="text-sm text-muted">{name}</dt><dd className="text-3xl font-bold">{value}</dd></div>)}
+        {facts.map(([name, value]) => <div key={name} className="flex flex-col-reverse justify-end"><dt className="text-sm text-muted">{name}</dt><dd className="display text-4xl">{value}</dd></div>)}
       </dl>
       {pack.fields.length > 0 && (
         <div className="table-wrap mt-5"><table>
@@ -54,12 +55,12 @@ function ExpertQuestions({ data }: { data: Data }) {
   const kinds = Object.entries(data.expert_questions);
   if (!kinds.length) return null;
   return (
-    <section className="border-t-2 border-line pt-6">
+    <section className="border-t border-line pt-6">
       <h2 className="text-2xl">{t("Expert questions", "विशेषज्ञ के सवाल")}</h2>
       <p className="mt-2 text-lg">{kinds.map(([kind, n]) => `${names[kind] ?? kind}: ${n}`).join(", ")}</p>
       <p className="mt-1 text-muted">
         {t(`${data.urgent} marked urgent.`, `${data.urgent} ज़रूरी।`)}{" "}
-        {data.median_answer_minutes !== null && t(`Typical time to an answer: ${data.median_answer_minutes} min.`, `जवाब मिलने का आम समय: ${data.median_answer_minutes} मिनट।`)}
+        {data.median_answer_minutes !== null && t(`Typical time to an answer: ${minutes(data.median_answer_minutes)} min.`, `जवाब मिलने का आम समय: ${minutes(data.median_answer_minutes)} मिनट।`)}
       </p>
     </section>
   );
@@ -74,7 +75,7 @@ export default function Insights() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl">{t("Insights", "क्या सीखा")}</h1>
+        <h1 className="display text-5xl">{t("Insights", "क्या सीखा")}</h1>
         <label className="flex min-h-12 cursor-pointer items-center gap-2"><input type="checkbox" className="size-5 accent-[var(--amber-ink)]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />{t("Include demo records", "डेमो रिकॉर्ड शामिल करें")}</label>
       </div>
       <p className="mb-8 mt-1 max-w-prose text-muted">{t("See what keeps going missing, then fix the checklist or the training. Workers are never named or ranked.", "देखें कि बार-बार क्या छूटता है, फिर चेकलिस्ट या ट्रेनिंग सुधारें। किसी वर्कर का नाम या रैंक नहीं दिखता।")}</p>

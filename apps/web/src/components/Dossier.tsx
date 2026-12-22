@@ -3,9 +3,9 @@ import { api } from "../lib/api";
 import { when } from "../lib/format";
 import { usePick, usePrefs, useText } from "../lib/prefs";
 import type { Session } from "../lib/types";
+import { EvidenceChip } from "./EvidenceChip";
 import { RecordStatus } from "./RecordStatus";
 import { TrustBadge } from "./TrustBadge";
-import { Proof } from "./worker/FactChip";
 
 function AuditMark({ session }: { session: Session }) {
   const t = useText();
@@ -13,7 +13,7 @@ function AuditMark({ session }: { session: Session }) {
   const url = `${window.location.origin}/audit/${session.id}?head=${session.audit_head}`;
   useEffect(() => { void import("qrcode").then((q) => q.toDataURL(url, { margin: 1, width: 300 })).then(setCode); }, [url]);
   return (
-    <section className="flex flex-wrap items-center gap-5 border-t-2 border-line pt-5 print:break-inside-avoid">
+    <section className="flex flex-wrap items-center gap-5 border-t border-line pt-5 print:break-inside-avoid">
       {code && <img src={code} alt={t("QR code to verify this report", "रिपोर्ट जाँचने का QR कोड")} className="size-32 rounded-lg" />}
       <div className="min-w-0 flex-1">
         <h2 className="text-xl">{t("Integrity code", "प्रमाण कोड")}</h2>
@@ -33,11 +33,13 @@ export function Dossier({ session }: { session: Session }) {
   const photos = session.photos.filter((p) => p.accepted && !p.replaced);
   const photoNames = new Map(session.facts.map((f) => [f.field, pick(f.label)]));
   return (
-    <article className="space-y-8 rounded-3xl bg-surface p-5 sm:p-8 print:rounded-none print:bg-white print:p-0 print:text-black">
+    <article className="space-y-8 rounded-2xl border border-line bg-surface p-5 shadow-soft sm:p-8 print:border-0 print:shadow-none print:rounded-none print:bg-white print:p-0 print:text-black">
       <header>
         {session.synthetic && <p className="mb-2 font-semibold text-alert">{t("Synthetic demo record", "कृत्रिम डेमो रिकॉर्ड")}</p>}
-        <h1 className="text-3xl">{pick(session.pack.title)}</h1>
-        <p className="mt-1 text-muted">{when(session.created_at, lang)}</p>
+        <p className="text-sm font-semibold tracking-wide text-muted">{t("Dossier", "डोज़ियर")}</p>
+        <h1 className="display mt-1 text-4xl">{pick(session.pack.title)}</h1>
+        <p className="mt-2 text-muted">{when(session.created_at, lang)}</p>
+        <p className="accession mt-1">{t("Accession no.", "प्रविष्टि संख्या")} {session.audit_head.slice(0, 12)}</p>
         <div className="mt-4"><RecordStatus status={session.record_status} /></div>
         <p className="mt-3 max-w-prose">{t("This report records evidence. It does not say whether the work is safe, sound or permitted.", "यह रिपोर्ट सबूत दर्ज करती है। काम सुरक्षित, मज़बूत या अनुमति वाला है या नहीं, यह नहीं बताती।")}</p>
         {session.pack.synthetic_notice && <p className="mt-1 text-sm text-muted">{session.pack.synthetic_notice}</p>}
@@ -52,7 +54,7 @@ export function Dossier({ session }: { session: Session }) {
               <dd>
                 <span className="text-lg font-semibold">{f.display ? pick(f.display) : t("Not recorded", "दर्ज नहीं")}</span>
                 {f.cannot_provide && <span className="block text-sm">{f.cannot_provide}</span>}
-                {f.type !== "photo" && f.evidence.map((e) => <span key={e.ref_id + e.quote} className="block text-sm text-muted"><Proof evidence={e} /></span>)}
+                {f.type !== "photo" && f.evidence.map((e) => <span key={e.ref_id + e.quote} className="mt-1 block"><EvidenceChip evidence={e} /></span>)}
               </dd>
               <dd><TrustBadge trust={f.trust} /></dd>
             </div>

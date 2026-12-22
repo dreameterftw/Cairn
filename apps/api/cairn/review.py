@@ -1,11 +1,12 @@
 """Reviewer use cases: queue, decisions and escalations."""
 
+from collections import Counter
 from typing import Literal
 
 from pydantic import BaseModel
 
 from cairn import assess
-from cairn.models import Comment, RecordStatus, Session, SessionStatus, Ticket, now
+from cairn.models import Comment, RecordStatus, Session, SessionStatus, Ticket, Trust, now
 from cairn.pack import Bilingual, Pack
 from cairn.service import CairnService, NotAllowed, SessionView, parse_pack
 from cairn.store import NewEvent
@@ -25,6 +26,7 @@ class QueueItem(BaseModel):
     urgent: bool
     top_issue: Bilingual | None
     changed_fields: int
+    trust: dict[Trust, int]
 
 
 class EscalationItem(BaseModel):
@@ -80,6 +82,7 @@ class Reviews:
             urgent=any(t.urgent for t in session.open_tickets),
             top_issue=issues[0].message if issues else None,
             changed_fields=sum(f.changed_since_return for f in facts),
+            trust=dict(Counter(f.trust for f in facts if f.required or f.value is not None)),
         )
 
     def escalations(self) -> list[EscalationItem]:

@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import math
+from collections.abc import Callable
 from functools import cached_property
 from importlib.util import find_spec
 from pathlib import Path
@@ -30,6 +31,12 @@ class Transcript(BaseModel):
     synthetic: bool = False
 
 
+# Text that compresses this well repeats itself. Whisper uses the same limit.
+REPEATS_ITSELF = 2.4
+
+OnPart = Callable[[str], None]
+
+
 class AsrUnavailable(Exception):
     """Raised with a message that is fit to show to a worker."""
 
@@ -40,7 +47,11 @@ class AsrProvider(Protocol):
     name: str
 
     def transcribe(
-        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+        self,
+        audio: bytes,
+        lang_hint: str | None,
+        words: list[str] | None = None,
+        on_part: OnPart | None = None,
     ) -> Transcript: ...
 
 
@@ -60,75 +71,92 @@ class MockAsr:
         }
 
     def transcribe(
-        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+        self,
+        audio: bytes,
+        lang_hint: str | None,
+        words: list[str] | None = None,
+        on_part: OnPart | None = None,
     ) -> Transcript:
         known = self._known.get(hashlib.sha256(audio).hexdigest())
         if known is None:
             raise AsrUnavailable("Speech recognition is not set up on this server. Please type.")
+        if on_part:
+            for segment in known.segments:
+                on_part(segment.text)
         return known
 
 
 class FasterWhisperAsr:
-    """Local Whisper through faster-whisper. The model downloads when the server first starts."""
+    """Local Whisper. Models download when the server first starts.
+
+    `hindi_model` is an optional second model for Hindi and Hinglish speech.
+    """
 
     name = "faster_whisper"
 
-    def __init__(self, model: str):
-        self._size = model
+    def __init__(self, model: str, hindi_model: str = ""):
+        self._general, self._hindi = model, hindi_model or model
+        self._models: dict[str, Any] = {}
         self._loading = Lock()
 
-    @property
-    def _model(self) -> Any:
+    def _model(self, name: str) -> Any:
         with self._loading:
-            return self._loaded
-
-    @cached_property
-    def _loaded(self) -> Any:
-        try:
-            from faster_whisper import WhisperModel
-        except ImportError as err:
-            raise AsrUnavailable("faster-whisper is not installed. Please type.") from err
-        return WhisperModel(self._size, device="cpu", compute_type="int8")
+            if name not in self._models:
+                try:
+                    from faster_whisper import WhisperModel
+                except ImportError as err:
+                    raise AsrUnavailable("faster-whisper is not installed. Please type.") from err
+                self._models[name] = WhisperModel(name, device="cpu", compute_type="int8")
+            return self._models[name]
 
     def warm_up(self) -> None:
-        """Loads the model early, so the first worker does not wait for it."""
+        """Loads the models early, so the first worker does not wait for them."""
         try:
-            _ = self._model
+            for name in (self._general, self._hindi):
+                self._model(name)
         except Exception:  # any failure is reported when somebody speaks
             log.exception("The speech model could not be loaded")
 
     def transcribe(
-        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+        self,
+        audio: bytes,
+        lang_hint: str | None,
+        words: list[str] | None = None,
+        on_part: OnPart | None = None,
     ) -> Transcript:
         decoded = read_wav(audio)
         if decoded is None:
             raise AsrUnavailable("This recording could not be read. Please type.")
         # Hinglish is transcribed as Hindi, which keeps English words in Devanagari.
         language = {"en": "en", "hi": "hi", "hinglish": "hi"}.get(lang_hint or "")
-        hints = [w for w in words or [] if w.isascii() == (language == "en")]
-        parts, info = self._model.transcribe(
+        # Hints help English. In Hindi the model repeated them instead of listening.
+        hints = [w for w in words or [] if w.isascii()] if language == "en" else []
+        parts, info = self._model(self._general if language == "en" else self._hindi).transcribe(
             resample(*decoded, WHISPER_RATE),
             language=language,
             hotwords=", ".join(hints) or None,
             vad_filter=True,
             beam_size=5,
+            temperature=0,  # no random retries, which made up words and took minutes
             condition_on_previous_text=False,
         )
-        segments = [
-            Segment(
-                start=round(p.start, 2),
-                end=round(p.end, 2),
-                text=p.text.strip(),
-                conf=round(min(1.0, math.exp(p.avg_logprob)) * (1 - p.no_speech_prob), 3),
+        segments: list[Segment] = []
+        rambling = False
+        for p in parts:
+            conf = round(min(1.0, math.exp(p.avg_logprob)) * (1 - p.no_speech_prob), 3)
+            text = p.text.strip()
+            segments.append(
+                Segment(start=round(p.start, 2), end=round(p.end, 2), text=text, conf=conf)
             )
-            for p in parts
-        ]
+            rambling = rambling or p.compression_ratio > REPEATS_ITSELF
+            if on_part:
+                on_part(text)
         seconds = sum(s.end - s.start for s in segments)
         weighted = sum(s.conf * (s.end - s.start) for s in segments)
         return Transcript(
             text=" ".join(s.text for s in segments),
             language=info.language,
-            confidence=round(weighted / seconds, 3) if seconds else 0.0,
+            confidence=round(weighted / seconds, 3) if seconds and not rambling else 0.0,
             segments=segments,
         )
 
@@ -143,7 +171,11 @@ class SarvamAsr:
         self._key = api_key
 
     def transcribe(
-        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+        self,
+        audio: bytes,
+        lang_hint: str | None,
+        words: list[str] | None = None,
+        on_part: OnPart | None = None,
     ) -> Transcript:
         if not self._key:
             raise AsrUnavailable("SARVAM_API_KEY is not set. Please type.")
@@ -174,7 +206,11 @@ class IndicConformerAsr:
     name = "indic_conformer"
 
     def transcribe(
-        self, audio: bytes, lang_hint: str | None, words: list[str] | None = None
+        self,
+        audio: bytes,
+        lang_hint: str | None,
+        words: list[str] | None = None,
+        on_part: OnPart | None = None,
     ) -> Transcript:
         raise AsrUnavailable("IndicConformer is not wired up yet. Please type.")
 
@@ -194,7 +230,7 @@ def warm_up(provider: AsrProvider) -> None:
 def build_asr(settings: Settings) -> AsrProvider:
     providers: dict[str, AsrProvider] = {
         "mock": MockAsr(),
-        "faster_whisper": FasterWhisperAsr(settings.whisper_model),
+        "faster_whisper": FasterWhisperAsr(settings.whisper_model, settings.whisper_model_hi),
         "sarvam": SarvamAsr(settings.sarvam_api_key),
         "indic_conformer": IndicConformerAsr(),
     }

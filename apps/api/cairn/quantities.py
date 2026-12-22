@@ -21,14 +21,14 @@ _HINDI = """
 8 आठ aath eight एट
 9 नौ nau nine नाइन
 10 दस das dus ten टेन
-11 ग्यारह gyarah gyaarah eleven इलेवन
-12 बारह barah twelve ट्वेल्व
+11 ग्यारह gyarah gyaarah eleven इलेवन ग्यारा
+12 बारह barah twelve ट्वेल्व बारा
 13 तेरह terah thirteen थर्टीन
-14 चौदह chaudah fourteen फोर्टीन
-15 पंद्रह पन्द्रह pandrah fifteen फिफ्टीन पंदरह पन्दरह
-16 सोलह solah sixteen सिक्सटीन
-17 सत्रह satrah seventeen सेवनटीन
-18 अठारह atharah atthara eighteen एटीन
+14 चौदह chaudah fourteen फोर्टीन चौदा
+15 पंद्रह पन्द्रह pandrah fifteen फिफ्टीन पंदरह पन्दरह पंद्रा पन्द्रा
+16 सोलह solah sixteen सिक्सटीन सोला
+17 सत्रह satrah seventeen सेवनटीन सत्रा
+18 अठारह atharah atthara eighteen एटीन अठारा
 19 उन्नीस unnis nineteen नाइनटीन
 20 बीस bees twenty ट्वेंटी
 21 इक्कीस ikkis ikees ikis

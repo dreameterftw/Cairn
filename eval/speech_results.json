@@ -238,5 +238,71 @@
         "problems": []
       }
     ]
+  },
+  "person_first_run": {
+    "about": "One person, quiet room, first run with the general Whisper small model",
+    "noise_db": null,
+    "ran_at": "2026-12-22T08:54:27+00:00",
+    "model": "faster-whisper small, CPU, int8",
+    "languages": {
+      "en": {
+        "clips": 8,
+        "words": 47,
+        "word_errors": 8,
+        "word_error_rate": 0.1702,
+        "values_right": 8,
+        "values_expected": 12,
+        "wrong_values": 0,
+        "questions_caught": 1,
+        "questions": 1,
+        "median_seconds": 1.53
+      },
+      "hinglish": {
+        "clips": 8,
+        "words": 36,
+        "word_errors": 24,
+        "word_error_rate": 0.6667,
+        "values_right": 2,
+        "values_expected": 10,
+        "wrong_values": 0,
+        "questions_caught": 1,
+        "questions": 1,
+        "median_seconds": 3.08
+      }
+    },
+    "clips": []
+  },
+  "person_current": {
+    "about": "Same recordings after the engine was changed to ask again when the model rambles",
+    "noise_db": null,
+    "ran_at": "2026-12-22T09:21:09+00:00",
+    "model": "faster-whisper small, CPU, int8",
+    "languages": {
+      "en": {
+        "clips": 8,
+        "words": 47,
+        "word_errors": 8,
+        "word_error_rate": 0.1702,
+        "values_right": 8,
+        "values_expected": 12,
+        "wrong_values": 0,
+        "questions_caught": 1,
+        "questions": 1,
+        "median_seconds": 1.57
+      },
+      "hinglish": {
+        "clips": 8,
+        "words": 36,
+        "word_errors": 32,
+        "word_error_rate": 0.8889,
+        "values_right": 1,
+        "values_expected": 10,
+        "wrong_values": 0,
+        "questions_caught": 1,
+        "questions": 1,
+        "median_seconds": 1.7
+      }
+    },
+    "clips": []
   }
 }

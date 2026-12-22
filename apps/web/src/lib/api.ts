@@ -25,6 +25,26 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   throw new ApiError(detail, response.status, body?.issues);
 }
 
+/** Sends a recording and reports words as they are recognised. Resolves with the updated record. */
+async function streamTurn(path: string, form: FormData, onPart?: (text: string) => void): Promise<Session> {
+  const lost = () => new OfflineError("No connection to the server");
+  const response = await fetch(`${API}${path}`, { method: "POST", body: form }).catch(() => { throw lost(); });
+  if (!response.ok || !response.body) throw response.status >= 500 ? lost() : new ApiError("The recording was not accepted", response.status);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let waiting = ""; ;) {
+    const { value, done } = await reader.read().catch(() => { throw lost(); });
+    if (done) throw lost();
+    const blocks = (waiting + value).split("\n\n");
+    waiting = blocks.pop() ?? "";
+    for (const block of blocks) {
+      const [, name, data] = /^event: (\w+)\ndata: (.*)$/s.exec(block) ?? [];
+      if (name === "part") onPart?.((JSON.parse(data) as { text: string }).text);
+      if (name === "session") return JSON.parse(data) as Session;
+      if (name === "failed") { const { detail, status } = JSON.parse(data) as { detail: string; status: number }; throw new ApiError(detail, status); }
+    }
+  }
+}
+
 /** For files. Errors read the same way as in `request`. */
 export async function requestFile(path: string, init: RequestInit = {}): Promise<Blob> {
   const response = await fetch(`${API}${path}`, init).catch(() => { throw new OfflineError("No connection to the server"); });
@@ -46,7 +66,7 @@ export type Action =
   | { kind: "skip"; field: string; reason: string }
   | { kind: "blur"; photoId: string };
 
-export function sendAction(sessionId: string, action: Action, requestId: string): Promise<Session> {
+export function sendAction(sessionId: string, action: Action, requestId: string, onPart?: (text: string) => void): Promise<Session> {
   const base = `/sessions/${sessionId}`;
   switch (action.kind) {
     case "text":
@@ -57,7 +77,7 @@ export function sendAction(sessionId: string, action: Action, requestId: string)
       action.focus?.forEach((f) => form.append("focus", f));
       if (action.replace) form.set("replace", "true");
       form.set("request_id", requestId);
-      return request(`${base}/turn`, { method: "POST", body: form });
+      return action.kind === "audio" ? streamTurn(`${base}/turn/stream`, form, onPart) : request(`${base}/turn`, { method: "POST", body: form });
     }
     case "photo": {
       const form = new FormData();

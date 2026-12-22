@@ -10,7 +10,7 @@ import yaml
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool as run
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from cairn import asr, ocr
@@ -25,8 +25,10 @@ from cairn.photo import NotAPhoto
 from cairn.proof import build_proof
 from cairn.rehearse import Rehearsal, rehearse
 from cairn.review import Decision, EscalationItem, QueueItem, Reviews
+from cairn.seed import seed_demo
 from cairn.service import AuditReport, CairnService, NotAllowed, PackSummary, SessionView
 from cairn.store import SessionMissing
+from cairn.stream import as_events
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MAX_UPLOAD = 15 * 1024 * 1024
@@ -107,6 +109,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     service = CairnService(config)
     asr.warm_up(service.asr)
     reviews = Reviews(service)
+    if config.seed_demo:
+        seed_demo(service, reviews)
     app = FastAPI(
         title="Cairn API", version="0.1.0", description="Mark the path. Prove every step."
     )
@@ -230,6 +234,23 @@ def _add_worker_routes(app: FastAPI, service: CairnService) -> None:
             return await run(service.say, session_id, text, focus or [], replace, request_id)
         raise HTTPException(422, "Say or type something first")
 
+    @app.post("/sessions/{session_id}/turn/stream")
+    async def turn_stream(
+        session_id: str,
+        audio: Annotated[UploadFile, File()],
+        focus: Annotated[list[str] | None, Form()] = None,
+        replace: Annotated[bool, Form()] = False,
+        request_id: Annotated[str | None, Form()] = None,
+    ) -> StreamingResponse:
+        """Like /turn, but sends each part of the transcript as soon as it is recognised."""
+        data = await _read(audio)
+
+        def work(on_part: asr.OnPart) -> SessionView:
+            return service.hear(session_id, data, focus or [], replace, request_id, on_part)
+
+        headers = {"X-Accel-Buffering": "no", "Cache-Control": "no-store"}
+        return StreamingResponse(as_events(work), media_type="text/event-stream", headers=headers)
+
     @app.post("/sessions/{session_id}/evidence")
     async def evidence(
         session_id: str,
@@ -295,8 +316,8 @@ def _add_worker_routes(app: FastAPI, service: CairnService) -> None:
         return AuditLog(events=service.store.events(session_id), report=report)
 
     @app.get("/audit/{session_id}/verify")
-    def verify(session_id: str) -> AuditReport:
-        return service.audit(session_id)
+    def verify(session_id: str, alter: int | None = None) -> AuditReport:
+        return service.audit(session_id, alter)
 
 
 def _add_review_routes(

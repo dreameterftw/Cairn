@@ -141,6 +141,8 @@ export function MenuSheet({ session, onClose, onForm }: { session: Session; onCl
           <Toggle label={t("Hands-free, listens after each question", "बिना छुए, हर सवाल के बाद सुने")} on={prefs.voiceOnly} onChange={(voiceOnly) => prefs.set({ voiceOnly })} />
           <Toggle label={t("Large text", "बड़े अक्षर")} on={prefs.largeText} onChange={(largeText) => prefs.set({ largeText })} />
           <Toggle label={t("Glove mode, bigger buttons", "दस्ताने मोड, बड़े बटन")} on={prefs.glove} onChange={(glove) => prefs.set({ glove })} />
+          <Toggle label={t("High contrast", "ज़्यादा कंट्रास्ट")} on={prefs.highContrast} onChange={(highContrast) => prefs.set({ highContrast })} />
+          <Toggle label={t("Quiet tones when an item is settled", "चीज़ दर्ज होने पर हल्की आवाज़")} on={prefs.sounds} onChange={(sounds) => prefs.set({ sounds })} />
           <Toggle label={t("Hindi screen", "हिंदी स्क्रीन")} on={prefs.lang === "hi"} onChange={(hi) => prefs.set({ lang: hi ? "hi" : "en" })} />
         </div>
         <button className="btn btn-quiet w-full" onClick={onForm}>{t("Copy from a paper form", "काग़ज़ के फ़ॉर्म से लिखें")}</button>

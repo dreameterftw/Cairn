@@ -3,6 +3,7 @@ services:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     environment:
       REVIEWER_PASSCODE: ${REVIEWER_PASSCODE:-}
+      SEED_DEMO: ${SEED_DEMO:-false}
       ASR_PROVIDER: ${ASR_PROVIDER:-mock}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
