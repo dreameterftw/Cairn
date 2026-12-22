@@ -1,4 +1,11 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+
+const api = "http://127.0.0.1:8123";
+const web = "http://127.0.0.1:4174";
+const python = process.env.PYTHON ?? (process.platform === "win32" ? ".venv\\Scripts\\python.exe" : ".venv/bin/python");
 
 export default defineConfig({
   testDir: "e2e",
@@ -6,10 +13,28 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   reporter: "list",
-  use: { baseURL: "http://127.0.0.1:4173" },
-  webServer: { command: "npm run preview -- --host 127.0.0.1 --port 4173", url: "http://127.0.0.1:4173", reuseExistingServer: true },
+  use: { baseURL: web },
+  webServer: [
+    {
+      command: `${python} -m uvicorn cairn.server:app --port 8123`,
+      cwd: "../api",
+      url: `${api}/health`,
+      env: { DATA_DIR: mkdtempSync(join(tmpdir(), "cairn-e2e-")), ASR_PROVIDER: "mock" },
+    },
+    { command: "npm run preview -- --host 127.0.0.1 --port 4174", url: web, env: { VITE_PROXY_API: api } },
+  ],
   projects: [
-    { name: "phone", use: { ...devices["Pixel 7"] } },
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /mic|desk/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /mic|worker/ },
+    {
+      // The fake microphone adds about ten seconds to browser start, so only one test uses it.
+      name: "microphone",
+      testMatch: /mic/,
+      use: {
+        ...devices["Pixel 7"],
+        permissions: ["microphone"],
+        launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
+      },
+    },
   ],
 });

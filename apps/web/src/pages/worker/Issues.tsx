@@ -1,0 +1,72 @@
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Icon } from "../../components/Icon";
+import { Empty, ErrorNote, Loading } from "../../components/states";
+import { StoneStack } from "../../components/StoneStack";
+import { PhotoButton } from "../../components/worker/PhotoButton";
+import { PromptActions } from "../../components/worker/PromptActions";
+import type { Action } from "../../lib/api";
+import { stoneState } from "../../lib/format";
+import { usePick, useText } from "../../lib/prefs";
+import type { Issue, Session } from "../../lib/types";
+import { useSession } from "../../lib/useSession";
+
+function FixAction({ issue, session, busy, act }: { issue: Issue; session: Session; busy: boolean; act: (a: Action) => void }) {
+  const pick = usePick();
+  const navigate = useNavigate();
+  const fact = session.facts.find((f) => f.field === issue.field);
+  if (issue.fix.action === "wait_expert" || !issue.field || !fact) return <p className="text-muted">{pick(issue.fix.label)}</p>;
+  const { field } = issue;
+  switch (issue.fix.action) {
+    case "confirm":
+    case "choose":
+      return <PromptActions session={session} busy={busy} act={act} prompt={{ kind: issue.fix.action, fields: [field], options: fact.options, text: issue.message, step_id: null, hint: null }} />;
+    case "take_photo":
+      return <PhotoButton label={pick(issue.fix.label)} disabled={busy} onPhoto={(photo) => act({ kind: "photo", field, photo })} />;
+    case "blur_faces":
+      return <button className="btn btn-primary w-full" disabled={busy} onClick={() => act({ kind: "blur", photoId: String(fact.value) })}>{pick(issue.fix.label)}</button>;
+    case "say_again":
+      return <button className="btn btn-primary w-full" disabled={busy} onClick={() => navigate(`/app/s/${session.id}?fix=${field}`)}>{pick(issue.fix.label)}</button>;
+  }
+}
+
+function IssueList({ title, issues, ...rest }: { title: string; issues: Issue[]; session: Session; busy: boolean; act: (a: Action) => void }) {
+  const pick = usePick();
+  if (!issues.length) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="text-2xl">{title}</h2>
+      <ul className="mt-3 space-y-3">{issues.map((i) => <li key={i.id} className="panel"><p className="mb-3 text-lg font-semibold">{pick(i.message)}</p><FixAction issue={i} {...rest} /></li>)}</ul>
+    </section>
+  );
+}
+
+export default function Issues() {
+  const { id = "" } = useParams();
+  const t = useText();
+  const pick = usePick();
+  const { query, session, act, busy, error } = useSession(id);
+  if (query.isPending) return <Loading />;
+  if (!session) return <main className="p-5"><ErrorNote error={query.error} onRetry={() => void query.refetch()} /></main>;
+  const send = (a: Action) => void act(a).catch(() => undefined);
+  const shared = { session, busy, act: send };
+  const answered = session.tickets.filter((x) => x.status === "resolved");
+  return (
+    <main className="flex-1 px-5 pb-10 pt-3">
+      <Link to={`/app/s/${id}`} className="-ml-2 inline-flex min-h-12 items-center gap-1 rounded-xl px-2 no-underline hover:bg-sunk"><Icon name="back" />{t("Back to the job", "काम पर लौटें")}</Link>
+      <h1 className="mt-3 text-4xl">{t("Open items", "बाकी चीज़ें")}</h1>
+      {error && <div className="mt-4"><ErrorNote error={error} /></div>}
+      {!session.issues.length && <div className="mt-6"><Empty title={t("Nothing is open", "कुछ बाकी नहीं")}>{t("Every required item is recorded and checked.", "हर ज़रूरी चीज़ दर्ज और जाँची जा चुकी है।")}</Empty></div>}
+      <IssueList title={t("Fix these first", "पहले इन्हें ठीक करें")} issues={session.issues.filter((i) => i.severity === "blocker")} {...shared} />
+      <IssueList title={t("Worth a look", "एक बार देख लें")} issues={session.issues.filter((i) => i.severity === "warning")} {...shared} />
+      {answered.length > 0 && (
+        <section className="mt-8"><h2 className="text-2xl">{t("Answers from people", "लोगों के जवाब")}</h2>
+          <ul className="mt-3 space-y-3">{answered.map((x) => <li key={x.id} className="panel"><p className="text-muted">{x.question}</p><p className="mt-1 text-lg font-semibold">{x.answer}</p><p className="text-muted">{x.answered_by}</p></li>)}</ul>
+        </section>
+      )}
+      <section className="mt-10"><h2 className="text-2xl">{t("Your cairn so far", "अब तक का काम")}</h2>
+        <div className="mx-auto mt-5 max-w-sm"><StoneStack items={session.facts.filter((f) => f.required || f.value !== null).map((f) => ({ id: f.field, label: pick(f.label), detail: f.display ? pick(f.display) : t("Not recorded", "दर्ज नहीं"), state: stoneState(f) }))} /></div>
+      </section>
+      <Link to={`/app/s/${id}/dossier`} className="btn btn-dark mt-8 w-full text-lg">{t("See the report", "रिपोर्ट देखें")}</Link>
+    </main>
+  );
+}

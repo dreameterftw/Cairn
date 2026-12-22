@@ -20,3 +20,6 @@
 | 16 | Each session stores the pack it started with | Editing a pack must not change old records |
 | 17 | Demo sessions always use the mock recogniser and skip cross-record photo checks | The demo replays the same labelled fixtures many times |
 | 18 | Rejected photos are not stored, only their measurements | Data minimisation |
+| 19 | No browser speech captions | Browser speech recognition sends audio to a cloud service, and interim text could be mistaken for the record |
+| 20 | Original photo files are uploaded, not resized copies | Resizing in the browser strips the date and location. The cost is a larger upload |
+| 21 | Browser tests run without tracing | Tracing with full-page phone screenshots caused timeouts on the dev machine |

@@ -10,6 +10,6 @@ for (const path of ["/", "/how-it-works", "/trust", "/evaluation"]) {
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
     await page.waitForTimeout(900);
-    await page.screenshot({ path: `test-results/shots/${info.project.name}${path.replace("/", "-")}.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/shots/${info.project.name}${path.replace("/", "-")}.png`, fullPage: true, scale: "css" });
   });
 }

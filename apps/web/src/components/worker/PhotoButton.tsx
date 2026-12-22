@@ -1,0 +1,50 @@
+import { useEffect, useId, useState } from "react";
+import { looksBlurred } from "../../lib/blur";
+import { useText } from "../../lib/prefs";
+import { Icon } from "../Icon";
+
+interface Props { label: string; primary?: boolean; disabled?: boolean; onPhoto: (photo: Blob) => void }
+
+function Picker({ camera, className, children, disabled, onFile }: { camera: boolean; className: string; children: React.ReactNode; disabled?: boolean; onFile: (f: File) => void }) {
+  const id = useId();
+  return (
+    <>
+      <input
+        id={id} type="file" accept="image/*" capture={camera ? "environment" : undefined} disabled={disabled} className="peer sr-only"
+        onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onFile(file); }}
+      />
+      <label htmlFor={id} className={`${className} cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-disabled:opacity-50`}>{children}</label>
+    </>
+  );
+}
+
+/** Camera and gallery buttons, with an instant blur check before anything is sent. */
+export function PhotoButton({ label, primary = false, disabled, onPhoto }: Props) {
+  const t = useText();
+  const [doubtful, setDoubtful] = useState<{ file: File; url: string } | null>(null);
+  useEffect(() => () => { if (doubtful) URL.revokeObjectURL(doubtful.url); }, [doubtful]);
+
+  const check = async (file: File) => {
+    if (await looksBlurred(file)) setDoubtful({ file, url: URL.createObjectURL(file) });
+    else onPhoto(file);
+  };
+
+  if (doubtful) {
+    return (
+      <div role="alert" className="panel w-full">
+        <img src={doubtful.url} alt={t("The photo you just took", "अभी ली गई फ़ोटो")} className="max-h-60 w-full rounded-2xl object-contain" />
+        <p className="mt-3 text-lg font-semibold">{t("This looks blurred.", "फ़ोटो धुंधली लग रही है।")}</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Picker camera className="btn btn-primary flex-1" onFile={(f) => { setDoubtful(null); void check(f); }}><Icon name="camera" />{t("Take again", "दोबारा लें")}</Picker>
+          <button className="btn btn-quiet flex-1" onClick={() => { const { file } = doubtful; setDoubtful(null); onPhoto(file); }}>{t("Send anyway", "फिर भी भेजें")}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex w-full gap-3">
+      <Picker camera disabled={disabled} className={`btn flex-1 ${primary ? "btn-primary min-h-16 text-lg" : "btn-quiet"}`} onFile={(f) => void check(f)}><Icon name="camera" />{label}</Picker>
+      <Picker camera={false} disabled={disabled} className="btn btn-quiet" onFile={(f) => void check(f)}><Icon name="image" /><span className="sr-only">{t("Choose from gallery", "गैलरी से चुनें")}</span></Picker>
+    </div>
+  );
+}

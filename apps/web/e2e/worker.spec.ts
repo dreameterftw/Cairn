@@ -1,0 +1,75 @@
+import { expect, test } from "@playwright/test";
+import { heading, startJob, takePhoto, type } from "./helpers";
+
+const shot = (name: string) => ({ path: `test-results/shots/worker-${name}.png`, scale: "css" as const });
+
+test("a worker completes a record with typing and photos, then sends it", async ({ page }) => {
+  await startJob(page);
+  await page.screenshot(shot("1-ask"));
+  await type(page, "grid B4");
+  await expect(heading(page)).toContainText("photo of the formwork");
+
+  await takePhoto(page, "rebar_blurred.jpg");
+  await expect(page.getByText("This looks blurred.")).toBeVisible();
+  await page.screenshot(shot("2-blur"));
+  await page.getByRole("button", { name: "Send anyway" }).click();
+  await expect(page.getByText("This photo is blurred. Hold the phone still")).toBeVisible();
+  await takePhoto(page, "formwork.jpg");
+  await expect(heading(page)).toContainText("photo of the reinforcement");
+  await takePhoto(page, "rebar.jpg");
+
+  await expect(heading(page)).toContainText("length, width and depth");
+  await type(page, "lambai barah meter, chaudai teen meter, gehrai zero point two meter");
+  await expect(heading(page)).toContainText("I heard length 12 m, width 3 m, depth 0.2 m. Correct?");
+  await page.screenshot(shot("3-readback"));
+  await page.getByRole("button", { name: "Yes" }).click();
+
+  await type(page, "volume 9 cubic meter");
+  await page.getByRole("button", { name: "Yes" }).click();
+  await expect(heading(page)).toContainText("slump");
+  await page.getByRole("link", { name: /open items/ }).click();
+  await expect(page.getByText("does not match the planned volume")).toBeVisible();
+  await page.screenshot({ ...shot("4-issues"), fullPage: true });
+  await page.getByRole("link", { name: "Back to the job" }).click();
+
+  await page.getByRole("button", { name: "I can't get this" }).click();
+  await page.getByRole("button", { name: "I do not have the tool" }).click();
+  await type(page, "crew 12 log");
+  await page.getByRole("button", { name: "Yes" }).click();
+  await expect(heading(page)).toContainText("everything I need");
+  await page.getByRole("link", { name: "Check the report" }).click();
+
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await expect(page.getByRole("dialog")).toContainText("still open");
+  await page.getByRole("link", { name: "Fix them now" }).click();
+  await page.locator("li").filter({ hasText: "does not match the planned volume" }).getByRole("button").click();
+  await expect(page.getByRole("button", { name: "Keep it as it was" })).toBeVisible();
+  await page.getByRole("button", { name: "Keep it as it was" }).click();
+  await page.goto(`${page.url().replace(/\?.*$/, "")}/dossier`);
+  await expect(page.getByAltText("QR code to verify this report")).toBeVisible();
+  await page.screenshot({ ...shot("5-dossier"), fullPage: true });
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await page.getByRole("button", { name: "Send with open items" }).click();
+  await expect(page.getByText("Sent for review.")).toBeVisible();
+});
+
+test("an approval question is refused and sent to the engineer, in Hindi", async ({ page }) => {
+  await startJob(page);
+  await page.getByRole("button", { name: "Options" }).click();
+  await page.getByRole("switch", { name: "Hindi screen" }).click();
+  await page.getByRole("button", { name: "बंद करें" }).click();
+  await page.getByRole("button", { name: "विशेषज्ञ से पूछें" }).click();
+  await page.getByRole("textbox").fill("ढलाई कर दें?");
+  await page.getByRole("button", { name: "विशेषज्ञ को भेजें" }).click();
+  await expect(page.getByText("साइट इंजीनियर को भेज दिया है")).toBeVisible();
+  await page.screenshot(shot("6-hindi"));
+});
+
+test("screens fit a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await startJob(page);
+  await type(page, "length barah meter, crew 12 log");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.screenshot(shot("7-small"));
+});

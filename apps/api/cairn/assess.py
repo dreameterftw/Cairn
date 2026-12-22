@@ -29,6 +29,7 @@ from cairn.quantities import SOUND_ALIKE
 LOW_CONFIDENCE = 0.6
 SAME_WITHIN = 0.005
 
+SAY = Fix(action="say_again", label=bi("Add it now", "अभी बताएँ"))
 SAY_AGAIN = Fix(action="say_again", label=bi("Say it again", "फिर से बोलें"))
 CONFIRM = Fix(action="confirm", label=bi("Check the value", "आँकड़ा जाँचें"))
 CHOOSE = Fix(action="choose", label=bi("Choose the right one", "सही चुनें"))
@@ -232,7 +233,7 @@ def field_issues(spec: FieldSpec, session: Session, required: bool) -> list[Issu
                     f"{label.en} could not be collected: {reason}",
                     f"{label.hi} नहीं मिल सका: {reason}",
                 ),
-                SAY_AGAIN if spec.type != "photo" else TAKE,
+                SAY if spec.type != "photo" else TAKE,
                 spec.key,
                 warning=not required,
             )
@@ -278,7 +279,7 @@ def _value_issues(
         return [_issue(question.kind, text, fix, spec.key, not required)]
     if not fact or not fact.active:
         missing = bi(f"{en} is missing", f"{hi} बाकी है")
-        return [_issue("missing", missing, SAY_AGAIN, spec.key)] if required else []
+        return [_issue("missing", missing, SAY, spec.key)] if required else []
     values = distinct_values(fact)
     if len(values) > 1:
         shown = [msg.show(spec, v) for v in values]

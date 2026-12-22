@@ -10,6 +10,7 @@ interface Prefs {
   largeText: boolean;
   glove: boolean;
   voiceOnly: boolean;
+  readAloud: boolean;
   set: (patch: Partial<Omit<Prefs, "set">>) => void;
 }
 
@@ -21,6 +22,7 @@ export const usePrefs = create<Prefs>()(
       largeText: false,
       glove: false,
       voiceOnly: false,
+      readAloud: true,
       set: (patch) => set(patch),
     }),
     { name: "cairn-prefs" },
@@ -40,4 +42,13 @@ export function applyPrefs({ lang, theme, largeText, glove }: Prefs) {
   root.classList.toggle("dark", theme === "dark" || (theme === "system" && systemDark));
   root.classList.toggle("large-text", largeText);
   root.classList.toggle("glove", glove);
+}
+
+/** Keeps a number and its unit on one line. */
+const glueUnits = (text: string) => text.replace(/(\d) (?=(?:m|cm|mm|ft|kg|°C|psi|m³|मीटर|मिमी|सेमी|घन|फुट)(?![a-z]))/g, "$1\u00a0");
+
+/** Picks the right side of a bilingual message from the server. */
+export function usePick() {
+  const lang = usePrefs((s) => s.lang);
+  return (text: { en: string; hi: string }) => glueUnits(text[lang]);
 }

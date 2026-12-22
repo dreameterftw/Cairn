@@ -33,7 +33,7 @@ export default function Trust() {
       <Section title={t("Models and training data", "मॉडल और प्रशिक्षण डेटा")}>
         <p>We trained no models and used no scraped data. All examples and test sentences are synthetic and labelled that way.</p>
         <p>Cairn works without a language model. If an operator connects one, it can suggest values and add escalations. It cannot set trust, pass a rule or remove an escalation.</p>
-        <p>Live captions, where offered, use the browser’s own speech service, which may send audio to a cloud provider. They are off by default and are never used as evidence.</p>
+        <p>Cairn does not use the browser’s own speech recognition, because it sends audio to a cloud service. Your recording goes to this server only, unless the operator has turned on a hosted speech service. Reading questions aloud uses your device’s voices, and some of those also run in the cloud.</p>
       </Section>
     </article>
   );

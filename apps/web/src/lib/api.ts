@@ -1,0 +1,84 @@
+import type { Health, Issue, PackSummary, Session, SpeechLang, Value } from "./types";
+
+export const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "/api";
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly issues: Issue[] = []) {
+    super(message);
+  }
+}
+
+/** The phone could not reach the server at all. */
+export class OfflineError extends Error {}
+
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API}${path}`, init);
+  } catch {
+    throw new OfflineError("No connection to the server");
+  }
+  const body = await response.json().catch(() => null);
+  if (response.ok && body !== null) return body as T;
+  if (body === null && response.status >= 500) throw new OfflineError("The server is not answering");
+  const detail = typeof body?.detail === "string" ? body.detail : "Something in that request was not accepted";
+  throw new ApiError(detail, response.status, body?.issues);
+}
+
+export const postJson = <T>(path: string, body: unknown, headers: Record<string, string> = {}) =>
+  request<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+
+/** Everything a worker can do to a record. Plain data, so it can wait in the offline queue. */
+export type Action =
+  | { kind: "text"; text: string; focus?: string[]; replace?: boolean }
+  | { kind: "audio"; audio: Blob; focus?: string[]; replace?: boolean }
+  | { kind: "photo"; field: string; photo: Blob }
+  | { kind: "confirm"; fields: string[]; action: "yes" | "no" | "choose"; value?: Value }
+  | { kind: "form"; values: Record<string, string> }
+  | { kind: "ask"; question: string }
+  | { kind: "skip"; field: string; reason: string }
+  | { kind: "blur"; photoId: string };
+
+export function sendAction(sessionId: string, action: Action, requestId: string): Promise<Session> {
+  const base = `/sessions/${sessionId}`;
+  switch (action.kind) {
+    case "text":
+    case "audio": {
+      const form = new FormData();
+      if (action.kind === "text") form.set("text", action.text);
+      else form.set("audio", action.audio, "speech.wav");
+      action.focus?.forEach((f) => form.append("focus", f));
+      if (action.replace) form.set("replace", "true");
+      form.set("request_id", requestId);
+      return request(`${base}/turn`, { method: "POST", body: form });
+    }
+    case "photo": {
+      const form = new FormData();
+      form.set("field", action.field);
+      form.set("photo", action.photo, "photo.jpg");
+      form.set("request_id", requestId);
+      return request(`${base}/evidence`, { method: "POST", body: form });
+    }
+    case "confirm":
+      return postJson(`${base}/confirm`, { fields: action.fields, action: action.action, value: action.value, request_id: requestId });
+    case "form":
+      return postJson(`${base}/form`, { values: action.values, request_id: requestId });
+    case "ask":
+      return postJson(`${base}/ask`, { question: action.question, request_id: requestId });
+    case "skip":
+      return postJson(`${base}/skip`, { field: action.field, reason: action.reason });
+    case "blur":
+      return postJson(`${base}/photos/${action.photoId}/blur-faces`, {});
+  }
+}
+
+export const api = {
+  health: () => request<Health>("/health"),
+  packs: () => request<PackSummary[]>("/packs"),
+  session: (id: string) => request<Session>(`/sessions/${id}`),
+  start: (body: { pack_id: string; lang: SpeechLang; keep_audio: boolean; synthetic?: boolean }) =>
+    postJson<Session>("/sessions", body),
+  submit: (id: string, acknowledge_gaps: boolean) => postJson<Session>(`/sessions/${id}/submit`, { acknowledge_gaps }),
+  photoUrl: (sessionId: string, photoId: string) => `${API}/sessions/${sessionId}/photos/${photoId}`,
+  audioUrl: (sessionId: string, turnId: string) => `${API}/sessions/${sessionId}/audio/${turnId}`,
+};
