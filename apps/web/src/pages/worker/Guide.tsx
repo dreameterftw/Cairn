@@ -136,17 +136,17 @@ function GuideView({ session, act, busy, error }: { session: Session; act: (a: A
       <Header session={session} step={position} act={send} onMenu={() => setSheet("menu")} />
       <main className="flex flex-1 flex-col gap-5 px-5 pb-6 pt-4">
         <ReturnedNote session={session} />
-        {reply && <p role="status" className={`rounded-2xl p-4 text-lg ${reply.kind === "captured" || reply.kind === "confirmed" ? "bg-sunk" : "bg-amber-wash font-semibold"}`}>{pick(reply.text)}</p>}
+        {reply && <p role="status" className={reply.kind === "captured" || reply.kind === "confirmed" ? "rounded-xl bg-sunk px-4 py-2" : "rounded-2xl bg-amber-wash p-4 text-lg font-semibold"}>{pick(reply.text)}</p>}
         {error && !speechMissing && <ErrorNote error={error} />}
         {speechMissing && <p role="alert" className="rounded-2xl bg-amber-wash p-4 text-lg">{t("Speech recognition is not set up here. Please type instead.", "यहाँ आवाज़ पहचान चालू नहीं है। कृपया टाइप करें।")}</p>}
 
-        <div className="grid grid-cols-[1fr_5.5rem] items-end gap-4">
-          <div>
-            <h1 className="text-3xl leading-tight">{pick(prompt.text)}</h1>
-            {prompt.hint && <p className="mt-2 text-lg text-muted">{pick(prompt.hint)}</p>}
-            <button className="-ml-2 mt-1 inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-muted hover:bg-sunk" onClick={() => void speak(spoken, lang)}><Icon name="speaker" />{t("Hear it", "सुनें")}</button>
+        <div>
+          <h1 className={`leading-tight ${pick(prompt.text).length > 60 ? "text-2xl" : "text-3xl"}`}>{pick(prompt.text)}</h1>
+          {prompt.hint && <p className="mt-2 text-lg text-muted">{pick(prompt.hint)}</p>}
+          <div className="mt-1 flex items-center justify-between gap-4">
+            <button className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-muted hover:bg-sunk" onClick={() => void speak(spoken, lang)}><Icon name="speaker" />{t("Hear it", "सुनें")}</button>
+            <Link className="w-20 shrink-0" to={`/app/s/${session.id}/issues`} aria-label={t(`Progress and open items: ${session.issues.length}`, `प्रगति और बाकी चीज़ें: ${session.issues.length}`)}><StoneStack items={stones} compact /></Link>
           </div>
-          <Link to={`/app/s/${session.id}/issues`} aria-label={t(`Progress and open items: ${session.issues.length}`, `प्रगति और बाकी चीज़ें: ${session.issues.length}`)}><StoneStack items={stones} compact /></Link>
         </div>
 
         <PromptActions session={session} prompt={prompt} busy={busy} act={send} />

@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { heading, startJob, takePhoto, type } from "./helpers";
+import { demoPhoto, heading, startJob, takePhoto, type } from "./helpers";
 
 const shot = (name: string) => ({ path: `test-results/shots/worker-${name}.png`, scale: "css" as const });
 
@@ -86,4 +87,19 @@ test("danger button sends an urgent report and never replaces a call", async ({ 
   await page.screenshot({ path: "test-results/shots/danger-sent.png" });
   const view = await (await request.get(`/api/sessions/${id}`)).json();
   expect(view.tickets[0].urgent).toBe(true);
+});
+
+test("yes and no stay on screen when three values are read back on a small phone", async ({ page, request }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  const { id } = await (await request.post("/api/sessions", { data: { pack_id: "ac_service_visit", lang: "hinglish" } })).json();
+  await request.post(`/api/sessions/${id}/turn`, { multipart: { text: "split AC, return 26 degree, supply 13 degree, pressure 70 psi" } });
+  await request.post(`/api/sessions/${id}/evidence`, { multipart: { field: "label_photo", photo: { name: "a.jpg", mimeType: "image/jpeg", buffer: readFileSync(demoPhoto("slump.jpg")) } } });
+  await page.addInitScript(() => localStorage.setItem("cairn-prefs", JSON.stringify({ state: { lang: "hi" }, version: 0 })));
+  await page.goto(`/app/s/${id}`);
+  const yes = page.getByRole("button", { name: /हाँ/ });
+  await expect(yes).toBeVisible();
+  await page.screenshot({ path: "test-results/shots/worker-9-readback-small.png" });
+  const box = (await yes.boundingBox())!;
+  const footer = (await page.locator("footer").boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(footer.y);
 });

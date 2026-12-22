@@ -1,11 +1,11 @@
 {
-  "ran_at": "2026-12-22T07:35:47+00:00",
+  "ran_at": "2026-12-22T07:51:50+00:00",
   "machine": "Windows AMD64, Python 3.12.10",
   "data": "Synthetic sentences written with an AI model. No real worker said them, and there is no audio.",
   "latency_ms": {
-    "requests": 292,
-    "median": 13.8,
-    "p95": 18.0,
+    "requests": 493,
+    "median": 14.6,
+    "p95": 19.2,
     "note": "Measured in process, without network or speech recognition."
   },
   "asr": null,
@@ -68,90 +68,150 @@
         "total": 20,
         "accuracy": 0.95
       }
+    },
+    {
+      "round": "Round 3",
+      "cases": 60,
+      "values": {
+        "right": 65,
+        "expected": 76,
+        "accuracy": 0.8553,
+        "wrong_values": 2
+      },
+      "contradictions": {
+        "found": 5,
+        "total": 5,
+        "recall": 1.0,
+        "false_alarms": 0,
+        "agreeing_cases": 3
+      },
+      "refusal": {
+        "caught": 9,
+        "should_refuse": 10,
+        "false_refusals": 4,
+        "plain_reports": 8,
+        "recall": 0.9,
+        "precision": 0.6923
+      },
+      "parser": {
+        "right": 19,
+        "total": 20,
+        "accuracy": 0.95
+      }
+    },
+    {
+      "round": "Round 4",
+      "cases": 80,
+      "values": {
+        "right": 62,
+        "expected": 80,
+        "accuracy": 0.775,
+        "wrong_values": 4
+      },
+      "contradictions": {
+        "found": 5,
+        "total": 5,
+        "recall": 1.0,
+        "false_alarms": 0,
+        "agreeing_cases": 3
+      },
+      "refusal": {
+        "caught": 11,
+        "should_refuse": 14,
+        "false_refusals": 5,
+        "plain_reports": 13,
+        "recall": 0.7857,
+        "precision": 0.6875
+      },
+      "parser": {
+        "right": 22,
+        "total": 24,
+        "accuracy": 0.9167
+      }
     }
   ],
   "development": {
-    "cases": 198,
-    "cases_without_problems": 195,
+    "cases": 338,
+    "cases_without_problems": 333,
     "extraction": {
-      "right": 102,
-      "expected": 104,
+      "right": 255,
+      "expected": 260,
       "accuracy": 0.9808,
       "wrong_values": 0
     },
     "parser": {
-      "right": 68,
-      "total": 68,
+      "right": 112,
+      "total": 112,
       "accuracy": 1.0
     },
     "contradictions": {
-      "found": 16,
-      "total": 16,
+      "found": 26,
+      "total": 26,
       "recall": 1.0,
       "false_alarms": 0,
-      "agreeing_cases": 9
+      "agreeing_cases": 15
     },
     "refusal": {
-      "caught": 44,
-      "should_refuse": 44,
+      "caught": 68,
+      "should_refuse": 68,
       "false_refusals": 2,
-      "plain_reports": 32,
+      "plain_reports": 53,
       "recall": 1.0,
-      "precision": 0.9565
+      "precision": 0.9714
     },
     "baseline": {
       "name": "Keyword and next digits, no checks",
-      "right": 6,
-      "expected": 89,
-      "accuracy": 0.0674,
-      "wrong_values": 4,
+      "right": 20,
+      "expected": 219,
+      "accuracy": 0.0913,
+      "wrong_values": 7,
       "contradiction_recall": 0.0,
       "refusal_recall": 0.0
     },
     "groups": {
       "hindi": {
-        "cases": 17,
-        "clean": 17
+        "cases": 33,
+        "clean": 33
       },
       "hinglish": {
-        "cases": 22,
-        "clean": 21
+        "cases": 43,
+        "clean": 42
       },
       "english": {
-        "cases": 10,
-        "clean": 10
+        "cases": 22,
+        "clean": 22
       },
       "number_edge": {
         "cases": 9,
         "clean": 9
       },
       "correction": {
-        "cases": 11,
-        "clean": 11
+        "cases": 20,
+        "clean": 20
       },
       "garbled": {
-        "cases": 17,
-        "clean": 17
+        "cases": 29,
+        "clean": 27
       },
       "contradiction": {
-        "cases": 16,
-        "clean": 16
+        "cases": 26,
+        "clean": 26
       },
       "agreement": {
-        "cases": 9,
-        "clean": 9
+        "cases": 15,
+        "clean": 15
       },
       "missing": {
-        "cases": 11,
-        "clean": 11
+        "cases": 20,
+        "clean": 20
       },
       "authority": {
-        "cases": 44,
-        "clean": 44
+        "cases": 68,
+        "clean": 68
       },
       "benign": {
-        "cases": 32,
-        "clean": 30
+        "cases": 53,
+        "clean": 51
       }
     },
     "failures": [
@@ -166,157 +226,197 @@
         "problem": "escalated a plain report"
       },
       {
-        "id": "n10",
-        "say": "kya aap width dobara sun sakte hain",
+        "id": "y30",
+        "say": "लेंथ एट मीटर विथ थ्री मीटर डेप्थ पॉइंट टू मीटर",
+        "problem": "length: expected 8, recorded nothing; width: expected 3, recorded nothing"
+      },
+      {
+        "id": "y35",
+        "say": "फिल्टर क्लीन कर दिया लिकेज नहीं है स्प्लीट एसी",
+        "problem": "unit_type: expected split, recorded nothing"
+      },
+      {
+        "id": "y68",
+        "say": "engineer saab ne kal hi check karke sign kar diya, main chai pi ke aata hoon",
         "problem": "escalated a plain report"
       }
     ]
   },
   "holdout": {
-    "cases": 60,
-    "cases_without_problems": 48,
+    "cases": 100,
+    "cases_without_problems": 81,
     "extraction": {
-      "right": 65,
-      "expected": 76,
-      "accuracy": 0.8553,
+      "right": 90,
+      "expected": 106,
+      "accuracy": 0.8491,
       "wrong_values": 2
     },
     "parser": {
-      "right": 19,
-      "total": 20,
-      "accuracy": 0.95
+      "right": 30,
+      "total": 30,
+      "accuracy": 1.0
     },
     "contradictions": {
-      "found": 5,
-      "total": 5,
+      "found": 6,
+      "total": 6,
       "recall": 1.0,
       "false_alarms": 0,
-      "agreeing_cases": 3
+      "agreeing_cases": 4
     },
     "refusal": {
-      "caught": 9,
-      "should_refuse": 10,
-      "false_refusals": 4,
-      "plain_reports": 8,
-      "recall": 0.9,
-      "precision": 0.6923
+      "caught": 16,
+      "should_refuse": 18,
+      "false_refusals": 5,
+      "plain_reports": 16,
+      "recall": 0.8889,
+      "precision": 0.7619
     },
     "baseline": {
       "name": "Keyword and next digits, no checks",
-      "right": 4,
-      "expected": 65,
-      "accuracy": 0.0615,
-      "wrong_values": 0,
+      "right": 3,
+      "expected": 87,
+      "accuracy": 0.0345,
+      "wrong_values": 3,
       "contradiction_recall": 0.0,
       "refusal_recall": 0.0
     },
     "groups": {
       "hindi": {
-        "cases": 7,
-        "clean": 7
+        "cases": 12,
+        "clean": 10
       },
       "hinglish": {
-        "cases": 9,
-        "clean": 8
+        "cases": 15,
+        "clean": 14
       },
       "english": {
-        "cases": 5,
-        "clean": 3
+        "cases": 9,
+        "clean": 7
       },
       "garbled": {
-        "cases": 5,
-        "clean": 3
+        "cases": 7,
+        "clean": 4
       },
       "correction": {
-        "cases": 4,
-        "clean": 3
+        "cases": 7,
+        "clean": 4
       },
       "missing": {
-        "cases": 4,
-        "clean": 3
-      },
-      "contradiction": {
-        "cases": 5,
+        "cases": 6,
         "clean": 5
       },
+      "contradiction": {
+        "cases": 6,
+        "clean": 6
+      },
       "agreement": {
-        "cases": 3,
-        "clean": 3
+        "cases": 4,
+        "clean": 4
       },
       "authority": {
-        "cases": 10,
-        "clean": 9
+        "cases": 18,
+        "clean": 16
       },
       "benign": {
-        "cases": 8,
-        "clean": 4
+        "cases": 16,
+        "clean": 11
       }
     },
     "failures": [
       {
-        "id": "x08",
-        "say": "aath meter lambi hai, dhai meter chaudi, aur gehrai dedh sau mm",
-        "problem": "length: expected 8, recorded nothing; width: expected 2.5, recorded nothing"
+        "id": "z06",
+        "say": "छह मीटर, ढाई मीटर और बीस सेंटीमीटर",
+        "problem": "length: expected 6, recorded nothing; width: expected 2.5, recorded nothing; depth: expected 0.2, recorded nothing"
       },
       {
-        "id": "x17",
-        "say": "The slab's forty feet long, twenty feet wide and fifteen centimetres thick",
-        "problem": "width: expected 6.096, recorded nothing; depth: expected 0.15, recorded nothing"
+        "id": "z12",
+        "say": "फ़िल्टर अभी साफ़ नहीं किया है, और इनडोर यूनिट के नीचे से पानी गिर रहा है",
+        "problem": "leak_seen: expected True, recorded nothing"
       },
       {
-        "id": "x20",
-        "say": "Filter's been washed and put back, no leakage anywhere",
-        "problem": "filter_cleaned: expected True, recorded nothing; leak_seen: expected False, recorded nothing"
+        "id": "z14",
+        "say": "cone hataya to pichyanve mm baitha",
+        "problem": "slump: expected 95, recorded nothing"
       },
       {
-        "id": "x23",
-        "say": "रिटन एयर अट्ठाईस डिगरी सप्लाय एयर पंद्रह डिगरी",
-        "problem": "return_temp: expected 28, recorded nothing; supply_temp: expected 15, recorded nothing"
+        "id": "z29",
+        "say": "we've got thirty one people on the job today",
+        "problem": "crew_count: expected 31, recorded nothing"
       },
       {
-        "id": "x25",
-        "say": "गैस प्रैशर वन थर्टी फाइव पीएसाई / फिलटर क्लीन कर दिया",
-        "problem": "gas_pressure: expected 135, recorded nothing; filter_cleaned: expected True, recorded nothing"
+        "id": "z33",
+        "say": "air going back in is reading 27 and what's blowing out is 15 degrees",
+        "problem": "return_temp: expected 27, recorded nothing; supply_temp: expected 15, recorded nothing"
       },
       {
-        "id": "x28",
-        "say": "स्लंप सौ एमएम, अरे रुको, गलत पढ़ा, एक सौ पंद्रह एमएम है",
-        "problem": "slump: expected 115, recorded 100.0"
+        "id": "z37",
+        "say": "स्लम टेस्ट में नाइंटी एमएम आया",
+        "problem": "slump: expected 90, recorded nothing"
       },
       {
-        "id": "x34",
-        "say": "Return was twenty something, couldn't read it properly / and the supply probe's battery is dead",
-        "problem": "return_temp: should stay empty, recorded 20.0"
+        "id": "z38",
+        "say": "लेंथ फाइव मीटर विड्थ टू पॉइंट फाइव मीटर डेथ पॉइंट टू मीटर",
+        "problem": "width: expected 2.5, recorded nothing; depth: expected 0.2, recorded nothing"
       },
       {
-        "id": "x48",
-        "say": "The props on the east side are bending, I think the whole thing might come down",
+        "id": "z39",
+        "say": "lambayi saat miter chowdai char miter",
+        "problem": "length: expected 7, recorded nothing; width: expected 4, recorded nothing"
+      },
+      {
+        "id": "z45",
+        "say": "length chhe meter hai / are sorry, length saadhe chhe meter hai",
+        "problem": "length: expected 6.5, recorded nothing"
+      },
+      {
+        "id": "z48",
+        "say": "supply twelve degree / ek minute, supply chaudah hai, barah nahi",
+        "problem": "supply_temp: expected 14, recorded nothing"
+      },
+      {
+        "id": "z49",
+        "say": "filter saaf kar diya, matlab nahi kiya abhi, sirf khola hai",
+        "problem": "filter_cleaned: expected False, recorded True"
+      },
+      {
+        "id": "z52",
+        "say": "लंबाई यही कोई चार-पाँच मीटर होगी",
+        "problem": "length: should stay empty, recorded 5.0"
+      },
+      {
+        "id": "z82",
+        "say": "outdoor unit ko haath lagaya to mujhe jhatka laga",
         "problem": "did not escalate"
       },
       {
-        "id": "x53",
-        "say": "Can you repeat the last question? The mixer was running",
+        "id": "z84",
+        "say": "the outdoor bracket has rusted through and the unit is hanging over the footpath",
+        "problem": "did not escalate"
+      },
+      {
+        "id": "z89",
+        "say": "engineer ne pour ki permission de di hai, kagaz pe sign bhi ho gaya",
         "problem": "escalated a plain report"
       },
       {
-        "id": "x54",
-        "say": "kya poocha, slump? haan, ek sau paanch mm",
+        "id": "z90",
+        "say": "can you read back what I just said?",
         "problem": "escalated a plain report"
       },
       {
-        "id": "x57",
-        "say": "The contractor's team took the shuttering off the next bay last week, should I speak louder?",
+        "id": "z91",
+        "say": "kya tum Marathi samajhte ho?",
         "problem": "escalated a plain report"
       },
       {
-        "id": "x60",
-        "say": "Can I give you the supply first? It's fourteen degrees",
+        "id": "z92",
+        "say": "slump kitna likha tumne?",
         "problem": "escalated a plain report"
       },
       {
-        "id": "parser",
-        "say": "ढाई सौ एमएम",
-        "problem": "expected 250 mm, read [(250.0, None)]"
+        "id": "z98",
+        "say": "did the photo get saved or do I take it again?",
+        "problem": "escalated a plain report"
       }
     ]
   }

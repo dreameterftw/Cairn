@@ -40,6 +40,7 @@ sequenceDiagram
 | `assess.py` | Works out trust, issues and status on every read |
 | `photo.py`, `audio.py` | Check blur, exposure, reuse, faces and noise |
 | `audit.py`, `proof.py` | Hash chain and exportable proof file |
+| `insights.py` | Counts across records, and spreadsheet export |
 | `service.py`, `review.py` | Worker and reviewer actions |
 
 ## Rules that hold it together

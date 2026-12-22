@@ -14,6 +14,8 @@
 - **Other companies:** none by default. Audio goes to Sarvam only if the operator turns that on, and text goes to a language model only if one is configured. A hosted model means text leaves your server.
 - **Read-aloud:** uses the device's own voices. Some of those are cloud voices.
 - **Proof files:** contain the transcript and photos. Share them like the record itself.
+- **Spreadsheets:** a reviewer can export values with their trust labels. The files contain no transcripts or photos, apart from free-text answers.
+- **Insights:** counts by checklist item, never by worker.
 - **Training:** we trained no models and used no scraped data.
 
 ## Before real use

@@ -29,6 +29,10 @@
 | 25 | Browser tests also run in CI, without retries | Local connections on the dev machine stall at random, so CI gives the dependable result |
 | 26 | Anything shaped like a question goes to a person | Phrase lists caught only 36% of expert questions in the second blind round. The cost is more harmless questions forwarded |
 | 27 | A separate AI agent wrote the final held-out sentences | Sentences written by the engine's author had leaked into the rules |
-| 28 | Failures from the final blind run are published, not fixed | Fixing them would make the published scores describe a different engine |
+| 28 | Failures from the newest blind run are published before any fix. Fixed sentences become development data | Otherwise the published scores would describe a different engine |
 | 29 | The offline verifier shares no code with the API | A shared bug would otherwise hide itself |
 | 30 | Hugging Face Spaces is not used | Docker Spaces now need a paid plan |
+| 31 | A sentence reporting danger stores no measurements | "Ek mazdoor ke sir se khoon" was once read as a crew of one |
+| 32 | The danger screen offers a 112 call before the report form | A report may wait hours for a reviewer, or for a connection |
+| 33 | Spelling rules are loose for Hindi loan words | Speech recognisers spell "filter" and "pressure" many ways |
+| 34 | Insights never show workers | The aim is to fix checklists and training, not to rank people |

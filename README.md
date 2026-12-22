@@ -28,19 +28,23 @@ With Docker, run `docker compose up --build` and open http://localhost:8080.
 - **Understands everyday speech.** "Lambai dhai meter, nahi, teen meter" records 3 m and keeps the corrected 2.5 m in the history.
 - **Checks on the spot.** It reads numbers back, rejects blurred photos, and points out reused photos and values that disagree.
 - **Knows its limits.** It answers no questions. Safety, engineering, medical, legal and money questions go to a person.
+- **Flags danger.** A button on every job screen offers a 112 call first, then sends an urgent report to the reviewer. Hazards mentioned in speech are flagged too, when Cairn recognises the wording.
 - **Works offline.** Actions wait on the phone and are sent once the connection returns.
 - **Shows its proof.** Reviewers see each value beside its source. Every change is in a hash-chained audit trail, and a record can be exported and [checked offline](tools/verify_proof.py).
+- **Shows what goes wrong.** Insights lists the items most often missing or corrected, and exports records to a spreadsheet. It never names or ranks workers.
 - **Adapts without code.** Each task is a YAML pack. Pack Studio drafts one from a pasted checklist and rehearses it.
 
 ## Measured results
 
-| On 60 unseen synthetic sentences | Result |
+| On 100 unseen synthetic sentences | Result |
 |---|---|
-| Values recorded correctly | 65 of 76 (86%) |
+| Values recorded correctly | 90 of 106 (85%) |
 | Wrong or invented values | 2 |
-| Contradictions found | 5 of 5 |
-| Expert questions caught | 9 of 10 |
-| Harmless remarks also sent to an expert | 4 of 8 |
+| Contradictions found | 6 of 6 |
+| Expert questions caught | 16 of 18 (89%) |
+| Harmless remarks also sent to an expert | 5 of 16 |
+
+Of the 16 values it missed, 15 were left blank for the worker to fill in. One was recorded wrongly, and a vague length that should have stayed blank was filled in.
 
 No real workers were recorded, and speech recognition accuracy has **not been measured**. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
 
@@ -48,7 +52,7 @@ No real workers were recorded, and speech recognition accuracy has **not been me
 
 - **Speech recognition is off by default.** The mock recogniser knows only the bundled demo clips. faster-whisper and Sarvam adapters exist but have not been tested on real speech. IndicConformer is a stub.
 - **The optional language model** has been tested only with simulated replies.
-- **Hazards described in plain statements can be missed.** "The props are bending" was not escalated in our test.
+- **Some hazards told as plain statements are missed.** In our test, a worker's electric shock ("mujhe jhatka laga") was not flagged. The Danger button does not depend on wording.
 - **There are no user accounts.** Reviewers share one passcode, and anyone holding a record's link can open and edit that record.
 
 ## Documents

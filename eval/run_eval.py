@@ -20,7 +20,6 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
 import baseline  # noqa: E402
-
 from cairn.config import Settings  # noqa: E402
 from cairn.main import create_app  # noqa: E402
 from cairn.pack import Pack, load_packs  # noqa: E402
@@ -224,11 +223,11 @@ def report(data: dict[str, Any]) -> str:
         "- **Baseline** is a keyword followed by the next digits. It is not a stand-in for any product.",
         f"- **Speed:** median {speed['median']} ms and 95th percentile {speed['p95']} ms per text turn. {speed['note']}", "",
         "## Earlier blind rounds", "",
-        "The engine's own author wrote these two before running them. Failures were then fixed and the sentences moved to development.", "",
+        "Every round used new sentences, scored before any fixes. The engine's own author wrote rounds 1 and 2, and separate AI agents wrote the rest. "
+        "Failures were then fixed and the sentences moved to development. Difficulty varies, so this is not a trend.", "",
         "| Round | Values correct | Wrong or invented | Authority questions caught | Number phrases |", "|---|---|---|---|---|",
         *[f"| {r['round']} | {percent(r['values']['accuracy'])} | {r['values']['wrong_values']} | {percent(r['refusal']['recall'])} | {percent(r['parser']['accuracy'])} |"
           for r in data["blind_rounds"]], "",
-        "Round 2 showed that phrase lists do not generalise. The guard now forwards anything shaped like a question, and the phrases only choose the expert.", "",
         "## Speech recognition", "",
         "**Not run.** No speech has been scored, so there is no word error rate to report.", "",
         "## Failures", "",

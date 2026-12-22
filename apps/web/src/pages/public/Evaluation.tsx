@@ -68,8 +68,8 @@ function Rounds({ t, data }: { t: T; data: EvalResults }) {
     <section className="mt-16">
       <h2 className="text-3xl">{t("Earlier blind rounds", "पहले के दौर")}</h2>
       <p className="mt-3 max-w-prose">{t(
-        "In round 2 the phrase lists missed most expert questions. Cairn now sends anything shaped like a question to a person, and the phrases only choose which expert.",
-        "दूसरे दौर में वाक्यांश सूची से ज़्यादातर सवाल छूट गए। अब Cairn सवाल जैसी हर बात किसी व्यक्ति को भेजता है, और सूची केवल विशेषज्ञ चुनती है।",
+        "Each round used new sentences. We fixed what failed, then tested again on sentences the engine had not seen. The rounds differ in difficulty, so do not read them as a trend.",
+        "हर दौर में नए वाक्य थे। जो ग़लत हुआ उसे सुधारा, फिर नए अनदेखे वाक्यों पर जाँचा। हर दौर की कठिनाई अलग थी, इसलिए इन्हें सुधार का रुझान न मानें।",
       )}</p>
       <div className="table-wrap mt-6"><table>
         <thead><tr><th>{t("Round", "दौर")}</th><th>{t("Values correct", "सही आँकड़े")}</th><th>{t("Wrong values", "ग़लत आँकड़े")}</th><th>{t("Expert questions caught", "पकड़े गए सवाल")}</th></tr></thead>
