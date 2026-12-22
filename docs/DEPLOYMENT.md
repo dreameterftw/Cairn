@@ -30,7 +30,7 @@ Not used. Docker Spaces now [need a paid plan](https://huggingface.co/docs/hub/s
 
 ## Real speech recognition
 - **Local:** `pip install -e ".[asr]"` and `ASR_PROVIDER=faster_whisper`. The `small` model is a [484 MB download](https://huggingface.co/Systran/faster-whisper-small/tree/main) when the server first starts. A sentence took 1 to 2 seconds on a 24-core PC.
-- **Hindi:** the `small` model misheard most Hinglish in our test. `WHISPER_MODEL_HI` sets a second model for Hindi and Hinglish. We have not tested one yet.
+- **Hindi:** set `WHISPER_MODEL_HI=collabora/faster-whisper-small-hindi` (another 487 MB, CC BY 4.0). In our small test it raised Hinglish from 1 to 8 of 10 values correct.
 - **Hosted:** `ASR_PROVIDER=sarvam` and `SARVAM_API_KEY`. Audio then leaves your server.
 
 ## Settings

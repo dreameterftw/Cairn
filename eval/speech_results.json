@@ -304,5 +304,38 @@
       }
     },
     "clips": []
+  },
+  "person_hindi_model": {
+    "about": "Same recordings, with Collabora's Hindi model for Hindi and Hinglish",
+    "noise_db": null,
+    "ran_at": "2026-12-22T10:03:25+00:00",
+    "model": "faster-whisper small, collabora/faster-whisper-small-hindi for Hindi, CPU, int8",
+    "languages": {
+      "en": {
+        "clips": 8,
+        "words": 47,
+        "word_errors": 8,
+        "word_error_rate": 0.1702,
+        "values_right": 8,
+        "values_expected": 12,
+        "wrong_values": 0,
+        "questions_caught": 1,
+        "questions": 1,
+        "median_seconds": 1.47
+      },
+      "hinglish": {
+        "clips": 8,
+        "words": 36,
+        "word_errors": 9,
+        "word_error_rate": 0.25,
+        "values_right": 8,
+        "values_expected": 10,
+        "wrong_values": 0,
+        "questions_caught": 1,
+        "questions": 1,
+        "median_seconds": 1.44
+      }
+    },
+    "clips": []
   }
 }

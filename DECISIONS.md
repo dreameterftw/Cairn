@@ -40,7 +40,7 @@
 | 36 | Whisper is given the task's field names, never numbers | It heard "width" as "with". Hinting numbers could invent values. Used for English only, because the hints made Hindi worse |
 | 37 | Hindi was scored on one person's recordings, and only scores are published | The English voices on the dev machine garble Hindi. A voice is personal data |
 | 38 | When speech recognition repeats itself, the worker is asked again | One rambling clip would have stored a slump of 1. This costs some correct Hindi values |
-| 39 | Hindi can use its own speech model | The general small model got 1 of 10 Hinglish values |
+| 39 | Hindi uses its own speech model, Collabora's (CC BY 4.0) | On the same recordings it got 8 of 10 Hinglish values. The general model got 1 |
 | 40 | The tampering demo alters a copy in memory, on demo records only | The check is real, and stored events are never touched |
 | 41 | Words appear while speech is being read, but values wait for the checks | The wait feels shorter, and nothing unverified looks final |
 | 42 | Badges show "Checking", never an early "Verified" | A tick that might be taken back would break the promise |

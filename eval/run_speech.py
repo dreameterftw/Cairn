@@ -137,7 +137,7 @@ def main() -> None:
         sys.exit("No WAV files with a known sentence id in that folder")
     result = {
         "about": args.about, "noise_db": args.noise, "ran_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "model": f"faster-whisper {Settings().whisper_model}, CPU, int8",
+        "model": f"faster-whisper {Settings().whisper_model}{f', {hindi} for Hindi' if (hindi := Settings().whisper_model_hi) else ''}, CPU, int8",
         "languages": {lang: score([r for r in rows if r["lang"] == lang]) for lang in sorted({r["lang"] for r in rows})},
         "clips": [] if args.scores_only else [{k: r[k] for k in ("clip", "said", "heard", "problems")} for r in rows],
     }  # fmt: skip

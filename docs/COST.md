@@ -4,7 +4,7 @@ Prices were read on 22 December 2026. Check them again before relying on them.
 
 | Setup | Cost per task | Status |
 |---|---|---|
-| Typing, or local speech recognition | No service fee. You provide the computer | Engine tested. Local speech is usable in English and weak in Hinglish |
+| Typing, or local speech recognition | No service fee. You provide the computer | Engine tested. Local speech tried with one person in English and Hinglish |
 | Hosted speech (Sarvam) | About ₹1.50 plus GST | An estimate, not a measurement |
 | Language model | None needed | Off by default |
 

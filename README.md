@@ -53,20 +53,21 @@ With Docker, run `docker compose up --build` and open http://localhost:8080.
 
 Of the 16 values it missed, 15 were left blank for the worker to fill in. One was recorded wrongly, and a vague length that should have stayed blank was filled in.
 
-**Speech** was tested with the free Whisper small model:
+**Speech** was tested with free models that run on your own computer:
 
 | Voice | Values correct | Wrong values |
 |---|---|---|
 | Computer voices, English | 24 of 24 | 0 |
 | Computer voices, English, loud steady noise | 22 of 24 | 0 |
 | One person, English, quiet room | 8 of 12 | 0 |
-| One person, Hinglish, quiet room | 1 of 10 | 0 |
+| One person, Hinglish, quiet room, general Whisper model | 1 of 10 | 0 |
+| Same recordings, [Collabora's Hindi model](https://huggingface.co/collabora/faster-whisper-small-hindi) (CC BY 4.0) | **8 of 10** | 0 |
 
-**Hinglish speech does not work well enough yet.** Cairn asked again and stored nothing wrong, but a worker would end up typing. No workers on a real site were recorded. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
+These are 8 short Hinglish sentences from one person, so treat them as an early sign, not proof. No workers on a real site were recorded. See [every failure](eval/RESULTS.md) and [how we tested](eval/README.md).
 
 ## What is not finished
 
-- **Hindi speech is weak.** The small Whisper model misheard most Hinglish sentences. The server can use a separate Hindi model, but none has been tested. The Sarvam adapter has not been tested, and IndicConformer is a stub.
+- **Hindi speech needs more testing.** It works for one person in a quiet room. Noise, accents and other speakers are untested. The live demo has no room for speech models, so it understands only the demo clips. The Sarvam adapter has not been tested, and IndicConformer is a stub.
 - **Speech recognition is off by default.** Without it, only the bundled demo clips are understood. See [how to turn it on](docs/DEPLOYMENT.md#real-speech-recognition).
 - **The optional language model** has been tested only with simulated replies.
 - **Some hazards told as plain statements are missed.** In our test, a worker's electric shock ("mujhe jhatka laga") was not flagged. The Danger button does not depend on wording.
