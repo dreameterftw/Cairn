@@ -36,7 +36,8 @@ export function judge(session: Session, check: Check): Outcome {
 }
 
 async function file(folder: "audio" | "photos", name: string): Promise<Blob> {
-  const response = await fetch(`${API}/demo/files/${folder}/${name}`);
+  // The page plays the same file. Sharing the browser cache could leave one request waiting for the other.
+  const response = await fetch(`${API}/demo/files/${folder}/${name}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`Demo file ${name} is missing`);
   return response.blob();
 }

@@ -47,3 +47,12 @@ test("a newly opened page starts at the top", async ({ page }) => {
   await page.goto("/trust");
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
 });
+
+test("the how-to-use link leads to the steps", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See how to use it" }).click();
+  await expect(page.getByRole("heading", { name: "How to use it" })).toBeInViewport();
+  await page.goto("/app");
+  await page.getByRole("link", { name: "New here? See how to use it" }).click();
+  await expect(page.getByRole("heading", { name: "How to use it" })).toBeInViewport();
+});

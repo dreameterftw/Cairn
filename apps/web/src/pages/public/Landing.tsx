@@ -6,6 +6,7 @@ import { request } from "../../lib/api";
 import type { EvalResults } from "../../lib/evaluation";
 import { useText } from "../../lib/prefs";
 import { STRESS } from "../../lib/stress";
+import { Features, HowToUse, Questions } from "./landing/Guide";
 import { Hero } from "./landing/Hero";
 import { Problem } from "./landing/Problem";
 import { ProofCard } from "./landing/ProofCard";
@@ -69,7 +70,7 @@ function Figures() {
       <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
         {figures.map(([value, suffix, label]) => <div key={label} className="flex flex-col-reverse justify-end border-t border-line pt-4"><dt className="mt-2 text-muted">{label}</dt><dd className="display text-[clamp(3rem,6vw,5.5rem)] tabular-nums"><CountUp to={value} suffix={suffix} /></dd></div>)}
       </dl>
-      <p className="mt-6 max-w-prose text-muted">{t(`${cases} typed sentences the engine had not seen, written by a separate AI agent. Spoken Hindi is still weak.`, `${cases} लिखे हुए वाक्य जो इंजन ने पहले नहीं देखे थे, एक अलग AI एजेंट ने लिखे। बोली गई हिंदी की पहचान अभी कमज़ोर है।`)} <Link to="/evaluation">{t("See every result and failure", "सभी नतीजे और ग़लतियाँ देखें")}</Link></p>
+      <p className="mt-6 max-w-prose text-muted">{t(`${cases} typed sentences the engine had not seen, written by a separate AI agent. Spoken Hindi has been tried with one person only.`, `${cases} लिखे हुए वाक्य जो इंजन ने पहले नहीं देखे थे, एक अलग AI एजेंट ने लिखे। बोली गई हिंदी अभी केवल एक व्यक्ति के साथ आज़माई गई है।`)} <Link to="/evaluation">{t("See every result and failure", "सभी नतीजे और ग़लतियाँ देखें")}</Link></p>
     </section>
   );
 }
@@ -100,5 +101,5 @@ function Comparison() {
 }
 
 export default function Landing() {
-  return <><Hero /><Problem /><Trail /><ProofCard /><Exhibits /><Boundary /><Figures /><Comparison /></>;
+  return <><Hero /><Problem /><Features /><Trail /><HowToUse /><ProofCard /><Exhibits /><Boundary /><Figures /><Comparison /><Questions /></>;
 }

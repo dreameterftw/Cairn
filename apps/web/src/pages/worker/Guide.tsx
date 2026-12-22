@@ -4,6 +4,7 @@ import { Icon } from "../../components/Icon";
 import { Sheet } from "../../components/Sheet";
 import { ErrorNote, Loading } from "../../components/states";
 import { StoneStack, type StoneItem } from "../../components/StoneStack";
+import { Checklist } from "../../components/worker/Checklist";
 import { DangerButton } from "../../components/worker/DangerButton";
 import { FactChip, FactDetails } from "../../components/worker/FactChip";
 import { OfflineCapture } from "../../components/worker/OfflineCapture";
@@ -12,6 +13,7 @@ import { MicButton } from "../../components/worker/MicButton";
 import { PhotoButton } from "../../components/worker/PhotoButton";
 import { PromptActions } from "../../components/worker/PromptActions";
 import { ReadBack } from "../../components/worker/ReadBack";
+import { TypeBar } from "../../components/worker/TypeBar";
 import { AskSheet, FormSheet, MenuSheet, SkipSheet, TypeSheet } from "../../components/worker/sheets";
 import { ApiError, type Action } from "../../lib/api";
 import { fieldSpec } from "../../lib/format";
@@ -51,7 +53,7 @@ function Progress({ session }: { session: Session }) {
   const stones = session.steps.map((s) => ({ id: s.id, label: pick(s.title), state: STEP_STONE[s.status] }));
   const open = session.issues.length;
   return (
-    <Link viewTransition className="relative grid min-h-12 w-13 shrink-0 place-items-center rounded-xl hover:bg-sunk" to={`/app/s/${session.id}/issues`} aria-label={t(`Progress and open items: ${open}`, `प्रगति और बाकी चीज़ें: ${open}`)}>
+    <Link viewTransition className="relative grid min-h-12 w-13 shrink-0 place-items-center rounded-xl hover:bg-sunk lg:hidden" to={`/app/s/${session.id}/issues`} aria-label={t(`Progress and open items: ${open}`, `प्रगति और बाकी चीज़ें: ${open}`)}>
       <span className="w-9"><StoneStack items={stones} compact /></span>
       {open > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#9c301c] px-1 font-mono text-xs text-white">{open}</span>}
     </Link>
@@ -63,7 +65,7 @@ function Header({ session, step, act, onMenu }: { session: Session; step: number
   const pick = usePick();
   const { lang, set } = usePrefs();
   return (
-    <header className="flex items-center gap-1 px-2 pt-2">
+    <header className="flex items-center gap-1 px-2 pt-2 lg:gap-3 lg:pt-4">
       <Link viewTransition to="/app" className="icon-btn" aria-label={t("All jobs", "सभी काम")}><Icon name="back" /></Link>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-sm font-semibold leading-tight">{pick(session.pack.title)}</p>
@@ -98,7 +100,7 @@ function Done({ session }: { session: Session }) {
 function AlreadySent({ session }: { session: Session }) {
   const t = useText();
   return (
-    <main className="flex-1 px-5 py-10">
+    <main className="w-full max-w-2xl flex-1 px-5 py-10">
       <h1 className="text-3xl">{session.status === "SUBMITTED" ? t("Sent for review", "समीक्षा के लिए भेजा गया") : t("Filed", "फ़ाइल हो गया")}</h1>
       <p className="mt-3 text-lg text-muted">{t("This record can no longer be changed. If the reviewer sends it back, you can continue here.", "अब इस रिकॉर्ड में बदलाव नहीं हो सकता। रिव्यूअर वापस भेजे तो यहीं जारी रख सकते हैं।")}</p>
       <div className="mt-6 grid gap-3"><Link className="btn btn-primary" to={`/app/s/${session.id}/dossier`}>{t("See the report", "रिपोर्ट देखें")}</Link><Link className="btn btn-quiet" to="/app">{t("Start another job", "नया काम शुरू करें")}</Link></div>
@@ -196,7 +198,9 @@ function GuideView({ session, act, busy, doing, hearing, error }: { session: Ses
   return (
     <>
       <Header session={session} step={position} act={send} onMenu={() => setSheet("menu")} />
-      <main className="flex flex-1 flex-col gap-4 px-4 pb-6 pt-4">
+      <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:content-start lg:items-start lg:gap-10">
+      <div className="flex flex-1 flex-col">
+      <main className="flex flex-1 flex-col gap-4 px-4 pb-6 pt-4 lg:pt-10">
         <ReturnedNote session={session} />
         {reply && <p role="status" className={reply.kind === "captured" || reply.kind === "confirmed" ? "rounded-xl bg-ok-wash px-4 py-2 text-ok-ink" : "rounded-2xl border border-amber bg-amber-wash p-4 text-lg font-semibold"}>{pick(reply.text)}</p>}
         {error && !speechMissing && <ErrorNote error={error} />}
@@ -204,7 +208,7 @@ function GuideView({ session, act, busy, doing, hearing, error }: { session: Ses
 
         {!needsAnswer && (
           <div>
-            <h1 className={`leading-tight ${pick(prompt.text).length > 60 ? "text-2xl" : "text-3xl"}`}>{pick(prompt.text)}</h1>
+            <h1 className={`leading-tight ${pick(prompt.text).length > 60 ? "text-2xl lg:text-4xl" : "text-3xl lg:text-5xl"}`}>{pick(prompt.text)}</h1>
             {prompt.hint && <p className="mt-2 text-muted">{pick(prompt.hint)}</p>}
           </div>
         )}
@@ -228,18 +232,22 @@ function GuideView({ session, act, busy, doing, hearing, error }: { session: Ses
           </div>
         </ReadBack>
       ) : (
-        <footer className="glass sticky bottom-0 z-20 rounded-t-3xl px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-3">
+        <footer className="glass sticky bottom-0 z-20 rounded-t-3xl px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-3 lg:static lg:rounded-3xl lg:p-5">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center">
             <DockCamera field={photoField} busy={busy} act={send} />
             {busy ? <Working /> : canSpeak ? <MicButton recorder={recorder} /> : <span className="h-12" />}
             <DockButton icon="question" onClick={() => setSheet("ask")}>{t("Ask the expert", "विशेषज्ञ से पूछें")}</DockButton>
           </div>
-          <div className="flex justify-center gap-2">
-            {canSpeak && <button className="btn btn-ghost px-4! text-sm" onClick={() => setSheet("type")} disabled={busy || recorder.recording}><Icon name="keyboard" className="size-5" />{t("Type", "टाइप करें")}</button>}
+          {canSpeak && <TypeBar disabled={busy || recorder.recording} onSend={(text) => send({ kind: "text", text })} />}
+          <div className="flex justify-center gap-2 lg:mt-2">
+            {canSpeak && <button className="btn btn-ghost px-4! text-sm lg:hidden" onClick={() => setSheet("type")} disabled={busy || recorder.recording}><Icon name="keyboard" className="size-5" />{t("Type", "टाइप करें")}</button>}
             {(prompt.kind === "ask" || prompt.kind === "photo") && <button className="btn btn-ghost px-4! text-sm" onClick={() => setSheet("skip")}>{t("I can't get this", "यह नहीं मिल सकता")}</button>}
           </div>
         </footer>
       )}
+      </div>
+      <Checklist session={session} current={prompt.step_id} onOpen={(field) => setSheet({ fact: field })} />
+      </div>
 
       {sheet === "type" && <TypeSheet title={pick(prompt.text)} onClose={() => setSheet(null)} onSend={(text) => { send({ kind: "text", text }); setSheet(null); }} />}
       {sheet === "ask" && <AskSheet session={session} onClose={() => setSheet(null)} act={send} />}
@@ -265,7 +273,7 @@ function GuideView({ session, act, busy, doing, hearing, error }: { session: Ses
 function Offline({ session, waiting, act }: { session: Session; waiting: Queued[]; act: (a: Action) => Promise<Session | null> }) {
   const send = useCallback((a: Action) => void act(a).catch(() => undefined), [act]);
   const done = session.steps.filter((s) => s.status === "COMPLETE").length;
-  return <><Header session={session} step={Math.min(done + 1, session.steps.length)} act={send} /><main className="flex-1 px-5 pb-10 pt-4"><OfflineCapture session={session} waiting={waiting} act={send} /></main></>;
+  return <><Header session={session} step={Math.min(done + 1, session.steps.length)} act={send} /><main className="w-full max-w-2xl flex-1 px-5 pb-10 pt-4"><OfflineCapture session={session} waiting={waiting} act={send} /></main></>;
 }
 
 export default function Guide() {

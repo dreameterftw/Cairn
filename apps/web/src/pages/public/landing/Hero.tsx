@@ -66,7 +66,7 @@ export function Hero() {
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link to="/app" className="btn btn-primary min-h-13 px-7">{t("Try the worker app", "वर्कर ऐप चलाएँ")}</Link>
           <Link to="/review" className="btn btn-quiet min-h-13 px-7">{t("Open reviewer console", "रिव्यू कंसोल खोलें")}</Link>
-          <Link to="/how-it-works" className="inline-flex min-h-12 items-center px-3 font-semibold underline underline-offset-4">{t("See how it works", "देखें यह कैसे काम करता है")}</Link>
+          <Link to="/#how-to-use" className="inline-flex min-h-12 items-center px-3 font-semibold underline underline-offset-4">{t("See how to use it", "देखें इसे कैसे इस्तेमाल करें")}</Link>
         </div>
       </div>
     </section>

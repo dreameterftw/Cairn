@@ -50,3 +50,4 @@
 | 46 | The facts table is not virtualised | Packs have tens of items, not thousands |
 | 47 | The painting is hosted with the site and credited | It is CC0 at The Met. Loading it from elsewhere would share visitors' addresses |
 | 48 | The website passes `/api` calls to the API server | One address, no CORS setting to copy, and fewer round trips |
+| 49 | On computers the worker app shows the question beside the whole checklist, with a typing box | A stretched phone screen wasted the space, and people at a desk type |

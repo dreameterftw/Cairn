@@ -42,7 +42,9 @@ export default function Start() {
   return (
     <main className="flex-1 px-5 pb-10 pt-4">
       <header className="flex items-center justify-between"><Wordmark /><PrefsControls /></header>
-      <h1 className="mt-6 text-3xl">{t("What are you recording?", "क्या दर्ज करना है?")}</h1>
+      <div className="lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12">
+      <div>
+      <h1 className="mt-6 text-3xl lg:text-4xl">{t("What are you recording?", "क्या दर्ज करना है?")}</h1>
       {packs.isPending && <div className="mt-5"><Skeleton rows={2} className="h-28" /></div>}
       {packs.isError && <div className="mt-5"><ErrorNote error={packs.error} onRetry={() => void packs.refetch()} /></div>}
       <fieldset className="mt-5 space-y-3">
@@ -58,8 +60,11 @@ export default function Start() {
           </label>
         ))}
       </fieldset>
+      <Link to="/#how-to-use" className="mt-4 inline-flex min-h-12 items-center font-semibold underline underline-offset-4">{t("New here? See how to use it", "पहली बार? इस्तेमाल का तरीका देखें")}</Link>
+      </div>
 
-      <fieldset className="mt-8">
+      <div className="lg:mt-6 lg:rounded-3xl lg:border lg:border-line lg:bg-surface lg:p-6">
+      <fieldset className="mt-4 lg:mt-0">
         <legend className="text-xl font-semibold">{t("I will speak", "मैं बोलूँगा/बोलूँगी")}</legend>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {(["hinglish", "hi", "en"] as const).map((lang) => (
@@ -81,6 +86,8 @@ export default function Start() {
       {start.isError && <div className="mt-6"><ErrorNote error={start.error} /></div>}
       <button className="btn btn-primary mt-6 min-h-16 w-full text-xl" disabled={!chosen || start.isPending} onClick={() => start.mutate()}>{start.isPending ? t("Starting…", "शुरू हो रहा है…") : t("Start", "शुरू करें")}</button>
       <InstallOffer />
+      </div>
+      </div>
 
       {recents.items.length > 0 && (
         <section className="mt-10">

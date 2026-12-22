@@ -19,7 +19,8 @@ const say = (text, focus) => { const form = new FormData(); form.set("text", tex
 await say("length barah meter, width teen meter", ["length", "width"]);
 
 const pages = {
-  landing: "/", "landing-problem": "/#0.16", "landing-trail": "/#0.38", "landing-proof": "/#0.55", "landing-exhibits": "/#0.64", "landing-boundary": "/#0.75", "landing-end": "/#0.92",
+// The part after # is the section of the landing page, then how far into it to scroll.
+  landing: "/", "landing-problem": "/#1,0.45", "landing-features": "/#2,0", "landing-trail": "/#3,0.4", "landing-how-to-use": "/#4,0", "landing-proof": "/#5,0", "landing-exhibits": "/#6,0", "landing-boundary": "/#7,0", "landing-end": "/#10,0",
   "how-it-works": "/how-it-works", trust: "/trust", evaluation: "/evaluation", demo: "/demo?run=contradiction", design: "/design",
   "app-start": "/app", "app-job": `/app/s/${job}`, "app-issues": `/app/s/${job}/issues`, "app-report": `/app/s/${job}/dossier`,
   review: "/review", record: `/review/${record}`, audit: `/audit/${record}?head=x`, escalations: "/review/escalations", insights: "/review/insights", studio: "/studio?pack=ac_service_visit",
@@ -32,7 +33,7 @@ await Promise.all(WIDTHS.map(async (width) => {
     if (!name.includes(only)) continue;
     const [url, part] = path.split("#");
     await page.goto(web + url, { waitUntil: "networkidle" });
-    if (part) await page.evaluate((p) => window.scrollTo({ top: (document.body.scrollHeight - innerHeight) * p, behavior: "instant" }), Number(part));
+    if (part) await page.evaluate(([n, into]) => { const box = document.querySelectorAll("#main > section")[n].getBoundingClientRect(); window.scrollTo({ top: box.top + scrollY + box.height * into, behavior: "instant" }); }, part.split(",").map(Number));
     await page.waitForTimeout(part || url === "/" ? 1700 : 1000);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) console.log(`sideways scroll: ${name} at ${width} by ${wide}px`);

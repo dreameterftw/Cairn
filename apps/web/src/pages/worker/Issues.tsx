@@ -72,6 +72,8 @@ export default function Issues() {
     <main className="flex-1 px-5 pb-10 pt-3">
       <Link viewTransition to={`/app/s/${id}`} className="-ml-2 inline-flex min-h-12 items-center gap-1 rounded-full px-2 pr-4 no-underline hover:bg-sunk"><Icon name="back" />{t("Back to the job", "काम पर लौटें")}</Link>
       <h1 className="mt-3 text-3xl">{t("Open items", "बाकी चीज़ें")}</h1>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
+      <div>
       {error && <div className="mt-4"><ErrorNote error={error} /></div>}
       {!session.issues.length && <div className="mt-6"><Empty title={t("Nothing is open", "कुछ बाकी नहीं")}>{t("Every required item is recorded and checked.", "हर ज़रूरी चीज़ दर्ज और जाँची जा चुकी है।")}</Empty></div>}
       <IssueList title={t("Fix these first", "पहले इन्हें ठीक करें")} issues={session.issues.filter((i) => i.severity === "blocker")} {...shared} />
@@ -81,10 +83,14 @@ export default function Issues() {
           <ul className="mt-3 space-y-3">{answered.map((x) => <li key={x.id} className="panel"><p className="text-muted">{x.question}</p><p className="mt-1 text-lg font-semibold">{x.answer}</p><p className="text-muted">{x.answered_by}</p></li>)}</ul>
         </section>
       )}
-      <section className="mt-10"><h2 className="text-2xl">{t("Your cairn so far", "अब तक का काम")}</h2>
+      </div>
+      <div className="lg:sticky lg:top-4">
+      <section className="mt-10 lg:mt-8"><h2 className="text-2xl">{t("Your cairn so far", "अब तक का काम")}</h2>
         <div className="mx-auto mt-5 max-w-sm"><StoneStack items={session.facts.filter((f) => f.required || f.value !== null).map((f) => ({ id: f.field, label: pick(f.label), detail: f.display ? pick(f.display) : t("Not recorded", "दर्ज नहीं"), state: stoneState(f) }))} /></div>
       </section>
       <Link viewTransition to={`/app/s/${id}/dossier`} className="btn btn-dark mt-8 w-full text-lg">{t("See the report", "रिपोर्ट देखें")}</Link>
+      </div>
+      </div>
     </main>
   );
 }

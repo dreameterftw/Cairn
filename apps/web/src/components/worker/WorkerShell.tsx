@@ -43,7 +43,7 @@ function SyncStatus() {
 export function WorkerShell() {
   return (
     <MotionRoot>
-      <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col print:max-w-none">
+      <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col lg:max-w-6xl lg:px-6 print:max-w-none">
         <SyncStatus />
         <Outlet />
       </div>

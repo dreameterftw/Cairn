@@ -38,6 +38,7 @@ function Lantern() {
 function useLinks() {
   const t = useText();
   return [
+    ["/#how-to-use", t("How to use", "इस्तेमाल का तरीका")],
     ["/how-it-works", t("How it works", "यह कैसे काम करता है")],
     ["/trust", t("Trust", "भरोसा")],
     ["/evaluation", t("Evaluation", "मूल्यांकन")],
@@ -74,7 +75,7 @@ function Nav() {
       <div className="glass flex items-center gap-1 rounded-full py-1.5 pl-4 pr-1.5">
         <Wordmark />
         <nav aria-label={t("Main", "मुख्य")} className="ml-4 hidden gap-1 lg:flex">
-          {useLinks().map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-2.5 text-sm no-underline hover:bg-sunk ${isActive ? "bg-sunk font-semibold" : ""}`}>{label}</NavLink>)}
+          {useLinks().map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-2.5 text-sm no-underline hover:bg-sunk ${isActive && !to.includes("#") ? "bg-sunk font-semibold" : ""}`}>{label}</NavLink>)}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
           <LanguageButton />

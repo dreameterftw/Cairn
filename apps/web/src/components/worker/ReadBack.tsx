@@ -10,7 +10,7 @@ export function ReadBack({ session, prompt, busy, act, children }: { session: Se
   const pick = usePick();
   const facts = prompt.fields.map((f) => session.facts.find((x) => x.field === f)!).filter((f) => f.display);
   return (
-    <m.footer key={prompt.fields.join()} initial={{ y: 140 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 340, damping: 32 }} className="glass sticky bottom-0 z-20 rounded-t-3xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 shadow-soft">
+    <m.footer key={prompt.fields.join()} initial={{ y: 140 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 340, damping: 32 }} className="glass sticky bottom-0 z-20 rounded-t-3xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 shadow-soft lg:rounded-3xl lg:p-6">
       <h1 className="text-xl leading-snug">{pick(prompt.text)}</h1>
       {prompt.kind === "confirm" && (
         <dl className="my-3 grid auto-cols-fr grid-flow-col gap-2">
