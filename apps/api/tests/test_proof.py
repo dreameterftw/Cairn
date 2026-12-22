@@ -6,10 +6,10 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from api import Worker
 from fastapi.testclient import TestClient
 
 from cairn.config import REPO_ROOT
-from tests.api import Worker
 
 VERIFIER = REPO_ROOT / "tools" / "verify_proof.py"
 
