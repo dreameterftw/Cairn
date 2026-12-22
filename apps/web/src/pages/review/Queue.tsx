@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PasscodeForm } from "../../components/ConsoleShell";
 import { RecordStatus } from "../../components/RecordStatus";
+import { UrgentTag } from "../../components/UrgentTag";
 import { Empty, ErrorNote, Loading } from "../../components/states";
 import { when } from "../../lib/format";
 import { usePick, usePrefs, useText } from "../../lib/prefs";
@@ -25,7 +26,7 @@ function Row({ item }: { item: QueueItem }) {
   return (
     <tr className="hover:bg-surface">
       <td><Link className="text-lg font-semibold" to={`/review/${item.id}`}>{pick(item.title)}</Link><span className="block text-sm text-muted">{when(item.submitted_at ?? item.created_at, lang)}{item.synthetic && ` · ${t("synthetic demo", "कृत्रिम डेमो")}`}</span></td>
-      <td><RecordStatus status={item.record_status} /></td>
+      <td><div className="flex flex-wrap gap-2">{item.urgent && <UrgentTag />}<RecordStatus status={item.record_status} /></div></td>
       <td className="min-w-64">{item.top_issue ? pick(item.top_issue) : <span className="text-muted">{t("No open items", "कुछ बाकी नहीं")}</span>}{item.blockers > 1 && <span className="block text-sm text-muted">{t(`and ${item.blockers - 1} more`, `और ${item.blockers - 1}`)}</span>}</td>
       <td className="whitespace-nowrap">{where}{item.changed_fields > 0 && <span className="block text-sm text-muted">{t(`${item.changed_fields} changed since return`, `वापसी के बाद ${item.changed_fields} बदले`)}</span>}</td>
     </tr>
@@ -45,7 +46,7 @@ export default function Queue() {
   return (
     <>
       <h1 className="text-4xl">{t("Records", "रिकॉर्ड")}</h1>
-      <p className="mt-1 text-muted">{t("Records with problems come first.", "जिन रिकॉर्ड में दिक्कत है वे सबसे ऊपर हैं।")}</p>
+      <p className="mt-1 text-muted">{t("Urgent reports come first, then records with problems.", "ज़रूरी सूचनाएँ सबसे ऊपर हैं, फिर दिक्कत वाले रिकॉर्ड।")}</p>
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {(Object.keys(names) as Filter[]).map((f) => (
           <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} className={`btn ${filter === f ? "btn-dark" : "btn-quiet"}`}>{names[f]} <span className="font-normal">{known.filter((i) => SHOWS[f].includes(i.status)).length}</span></button>

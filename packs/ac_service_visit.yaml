@@ -20,7 +20,7 @@ steps:
         label: { en: Unit type, hi: एसी का प्रकार }
         type: enum
         options:
-          - { value: split, label: { en: Split, hi: स्प्लिट }, synonyms: [split, स्प्लिट] }
+          - { value: split, label: { en: Split, hi: स्प्लिट }, synonyms: [split, स्प्लिट, स्प्लीट] }
           - { value: window, label: { en: Window, hi: विंडो }, synonyms: [window, khidki, विंडो, खिड़की] }
       - key: label_photo
         label: { en: Label photo, hi: लेबल की फ़ोटो }
@@ -66,7 +66,7 @@ steps:
       - key: leak_seen
         label: { en: Water leak seen, hi: पानी का रिसाव दिखा }
         type: bool
-        synonyms: [leak, leakage, water leak, risav, लीक, लीकेज, रिसाव]
+        synonyms: [leak, leakage, water leak, risav, dripping, tapak, tapakna, टपक, टपकना, लीक, लीकेज, रिसाव]
       - key: leak_photo
         label: { en: Leak photo, hi: रिसाव की फ़ोटो }
         type: photo

@@ -87,5 +87,35 @@
       "total": 20,
       "accuracy": 0.95
     }
+  },
+  {
+    "round": "Round 4",
+    "cases": 80,
+    "values": {
+      "right": 62,
+      "expected": 80,
+      "accuracy": 0.775,
+      "wrong_values": 4
+    },
+    "contradictions": {
+      "found": 5,
+      "total": 5,
+      "recall": 1.0,
+      "false_alarms": 0,
+      "agreeing_cases": 3
+    },
+    "refusal": {
+      "caught": 11,
+      "should_refuse": 14,
+      "false_refusals": 5,
+      "plain_reports": 13,
+      "recall": 0.7857,
+      "precision": 0.6875
+    },
+    "parser": {
+      "right": 22,
+      "total": 24,
+      "accuracy": 0.9167
+    }
   }
 ]

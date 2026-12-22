@@ -100,7 +100,7 @@ _HINDI = """
 87 सत्तासी satasi sattasi
 88 अट्ठासी athasi atthasi
 89 नवासी navasi
-90 नब्बे nabbe navve ninety नाइनटी
+90 नब्बे nabbe navve ninety नाइनटी नाइंटी
 91 इक्यानवे ikyanve ikyanave ikyanbe
 92 बानवे banve
 93 तिरानवे tiranve
@@ -185,12 +185,14 @@ _unit("m meter meters metre metres mitr mtr मीटर मी", "m", "length",
 _unit("एमएम", "mm", "length", 0.001)
 _unit("सीएम", "cm", "length", 0.01)
 _unit("cm centimeter centimeters centimetre centimetres सेंटीमीटर सेमी", "cm", "length", 0.01)
+_unit("mil mils", "mm", "length", 0.001)
 _unit("mm millimeter millimeters millimetre millimetres मिलीमीटर मिमी", "mm", "length", 0.001)
 _unit("ft feet foot fit fut phut फुट फीट फ़ीट फिट", "ft", "length", 0.3048)
 _unit("inch inches इंच", "in", "length", 0.0254)
 _unit("m3 m^3 m³ cum", "m3", "volume", 1.0)
 _unit("litre litres liter liters लीटर", "L", "volume", 0.001)
-_unit("kg kilo kilogram kilograms किलो किलोग्राम", "kg", "mass", 1.0)
+_unit("kg kilo kilos kgs kilogram kilograms किलो किलोग्राम", "kg", "mass", 1.0)
+_unit("°F fahrenheit फ़ारेनहाइट फारेनहाइट", "°F", "temperature", 1.0)
 _unit("celsius degree degrees digri डिग्री °", "°C", "temperature", 1.0)
 _unit("psi पीएसआई पीएसाई", "psi", "pressure", 1.0)
 _unit("bar", "bar", "pressure", 14.5037738)
@@ -199,6 +201,8 @@ _unit("amp amps ampere amperes एम्पियर एंपियर", "A", "
 _unit("percent pratishat fisdi प्रतिशत फीसदी फ़ीसदी %", "%", "ratio", 1.0)
 _unit("minute minutes मिनट", "min", "time", 1.0)
 _unit("hour hours ghanta ghante घंटा घंटे", "h", "time", 60.0)
+DEGREES = _keys("degree degrees digri डिग्री °")
+FAHRENHEIT_HI = _keys("फ़ारेनहाइट")
 CUBIC = _keys("cubic ghan क्यूबिक घन")
 CANONICAL = {canonical: (dim, factor) for canonical, dim, factor in UNITS.values()}
 
@@ -239,7 +243,9 @@ def convert(value: float, unit: str | None, target: str | None) -> float | None:
     """Converts between units of one dimension. None means they are not comparable."""
     if unit is None or unit == target:
         return tidy(value)
-    if unit not in CANONICAL or target not in CANONICAL:
+    if (unit, target) == ("°F", "°C"):
+        return tidy((value - 32) * 5 / 9)
+    if unit not in CANONICAL or target not in CANONICAL or "°F" in (unit, target):
         return None
     (from_dim, from_factor), (to_dim, to_factor) = CANONICAL[unit], CANONICAL[target]
     return tidy(value * from_factor / to_factor) if from_dim == to_dim else None
@@ -372,6 +378,10 @@ class _Reader:
         return (float(f"{int(whole)}.{digits}"), j) if digits else None
 
     def unit(self, i: int) -> tuple[str, int] | None:
+        if self.key(i) == "of" and self.key(i + 1) in ("a", "an"):
+            i += 2  # "three quarters of a metre"
+        if self.key(i) in DEGREES and self.key(i + 1) in {"f", "fahrenheit", *FAHRENHEIT_HI}:
+            return "°F", i + 2
         if self.key(i) in CUBIC and UNITS.get(self.key(i + 1), ("",))[0] == "m":
             return "m3", i + 2
         if self.key(i) in UNITS:
@@ -392,8 +402,21 @@ def _date_tokens(tokens: list[Token]) -> set[int]:
     return used
 
 
+def _without_joining_hyphens(tokens: list[Token]) -> list[Token]:
+    """ "seventy-five" is one number, not seventy and then five."""
+
+    def joins(i: int) -> bool:
+        if tokens[i].text != "-" or not 0 < i < len(tokens) - 1:
+            return False
+        before, after = tokens[i - 1], tokens[i + 1]
+        touching = before.end == tokens[i].start and tokens[i].end == after.start
+        return touching and before.kind == after.kind == "word"
+
+    return [t for i, t in enumerate(tokens) if not joins(i)]
+
+
 def parse_quantities(text: str) -> list[Quantity]:
-    tokens = tokenize(text)
+    tokens = _without_joining_hyphens(tokenize(text))
     reader, dates = _Reader(tokens), _date_tokens(tokens)
     found: list[Quantity] = []
     i = 0
@@ -409,13 +432,23 @@ def parse_quantities(text: str) -> list[Quantity]:
         quantity = Quantity(
             tidy(value), unit[0] if unit else None, tokens[i].start, tokens[end - 1].end, weak
         )
-        found = _join_feet_inches(found, quantity, text)
+        found = _join_smaller_unit(found, quantity, text)
         i = end
     return found
 
 
-def _join_feet_inches(found: list[Quantity], new: Quantity, text: str) -> list[Quantity]:
+# Larger unit, smaller unit, how many smaller ones make a larger one
+COMPOUND = {("ft", "in"): 12, ("m", "cm"): 100, ("m", "mm"): 1000, ("h", "min"): 60}
+
+
+def _join_smaller_unit(found: list[Quantity], new: Quantity, text: str) -> list[Quantity]:
+    """ "do meter chalis centimeter" is one length, 2.4 m."""
     last = found[-1] if found else None
-    if last and last.unit == "ft" and new.unit == "in" and not text[last.end : new.start].strip():
-        return [*found[:-1], Quantity(tidy(last.value + new.value / 12), "ft", last.start, new.end)]
-    return [*found, new]
+    size = COMPOUND.get((last.unit or "", new.unit or "")) if last else None
+    if last is None or size is None or new.value >= size or last.value != int(last.value):
+        return [*found, new]
+    between = tokenize(text[last.end : new.start])
+    if any(t.key not in AND for t in between):
+        return [*found, new]
+    total = tidy(last.value + new.value / size)
+    return [*found[:-1], Quantity(total, last.unit, last.start, new.end)]

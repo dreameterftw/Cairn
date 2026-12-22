@@ -1,3 +1,4 @@
+import random
 from datetime import date
 
 import pytest
@@ -147,9 +148,71 @@ def test_misspelt_hindi_and_leading_no(ac: Pack):
     }
 
 
+def test_chauda_is_wide_and_chaudah_is_fourteen(pour: Pack):
+    found = extract("paanch meter lamba, dhai meter chauda, bees centimeter mota", pour, [])
+    assert {c.field: c.value for c in found.candidates} == {"length": 5, "width": 2.5, "depth": 0.2}
+    assert extract("crew chaudah log", pour, []).candidates[0].value == 14
+
+
+def test_unknown_blanks_only_its_own_clause(ac: Pack):
+    found = extract("supply 13 degree hai, return abhi naapa nahi", ac, [])
+    assert [(c.field, c.value, c.quote) for c in found.candidates] == [
+        ("supply_temp", 13, "supply 13 degree")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "leak"),
+    [
+        ("no sign of any leak", False),
+        ("paani kahin se nahi tapak raha", False),
+        ("paani tapak raha hai", True),
+        ("leakage nahi hai", False),
+    ],
+)
+def test_leak_wording(text: str, leak: bool, ac: Pack):
+    assert [(c.field, c.value) for c in extract(text, ac, []).candidates] == [("leak_seen", leak)]
+
+
+def test_negation_between_two_items_is_asked_about(ac: Pack):
+    found = extract("filter saaf nahi leak hai", ac, [])
+    assert "leak_seen" not in {c.field for c in found.candidates}
+
+
+def test_option_ignores_a_nahi_about_something_else(ac: Pack):
+    found = extract("window AC hai, filter saaf nahi hua", ac, ["unit_type"])
+    assert {c.field: c.value for c in found.candidates} == {
+        "unit_type": "window",
+        "filter_cleaned": False,
+    }
+
+
+def test_random_sentences_never_crash_and_always_quote(pour: Pack, ac: Pack):
+    """Any mix of known words must be read, asked about or ignored, never fail."""
+    numbers = (
+        "ek do dhai saade paune chaudah chauda sau pachas seventy - five 12 3.5 point half aur"
+    )
+    joining = (
+        "nahi matlab , . ? hai x by se zyada shayad pata wait kya raha no meter cm mm degree psi"
+    )
+    for pack in (pour, ac):
+        fields = [w for f in pack.fields for w in f.synonyms]
+        options = [w for f in pack.fields for o in f.options for w in o.synonyms]
+        words = [*fields, *options, *numbers.split(), *joining.split()]
+        rng = random.Random(7)
+        for _ in range(1000):
+            text = " ".join(rng.choices(words, k=rng.randint(1, 12)))
+            asked = [f.key for f in rng.sample(pack.fields, 3)]
+            for c in extract(text, pack, asked).candidates:
+                assert c.quote == text[c.start : c.end], text
+
+
 def test_distant_negation_is_asked_about(ac: Pack):
     found = extract("filter dho diya paani kahin se bhi nahi tapak raha", ac, [])
-    assert [(q.field, q.kind) for q in found.questions] == [("filter_cleaned", "ambiguous")]
+    assert [(q.field, q.kind) for q in found.questions] == [
+        ("filter_cleaned", "ambiguous"),
+        ("leak_seen", "ambiguous"),
+    ]
 
 
 def test_every_quote_is_literally_in_the_transcript(pour: Pack):

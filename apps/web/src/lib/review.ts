@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { ApiError, postJson, request } from "./api";
+import { ApiError, postJson, request, requestFile } from "./api";
 import type { Bilingual, RecordStatus, Session, SessionStatus, Ticket } from "./types";
 
 export interface QueueItem {
@@ -14,6 +14,7 @@ export interface QueueItem {
   blockers: number;
   warnings: number;
   open_tickets: number;
+  urgent: boolean;
   top_issue: Bilingual | null;
   changed_fields: number;
 }
@@ -25,6 +26,18 @@ export interface Decision {
   ticket_id?: string;
   answered_by?: string;
 }
+export interface PackInsight {
+  pack_id: string;
+  title: Bilingual;
+  records: number;
+  sent: number;
+  sent_back: number;
+  complete: number;
+  caught_on_site: number;
+  median_minutes: number | null;
+  fields: { field: string; label: Bilingual; missing: number; questioned: number; corrected: number }[];
+}
+export interface Insights { packs: PackInsight[]; expert_questions: Record<string, number>; urgent: number; median_answer_minutes: number | null }
 export interface AuditEvent { seq: number; at: string; type: string; payload: Record<string, unknown>; prev_hash: string; hash: string }
 export interface AuditReport {
   intact: boolean;
@@ -55,6 +68,8 @@ export const needsPasscode = (error: unknown) => error instanceof ApiError && er
 export const review = {
   queue: () => request<QueueItem[]>("/review/queue", { headers: headers() }),
   escalations: () => request<EscalationItem[]>("/review/escalations", { headers: headers() }),
+  insights: (demo: boolean) => request<Insights>(`/review/insights?include_demo=${demo}`, { headers: headers() }),
+  exportCsv: (packId: string, demo: boolean) => requestFile(`/review/export/${packId}.csv?include_demo=${demo}`, { headers: headers() }),
   decide: (id: string, decision: Decision) => postJson<Session>(`/review/${id}/decision`, decision, headers()),
   importPack: <T,>(source: string) => postJson<T>("/packs/import", { source }, headers()),
   audit: (id: string) => request<{ events: AuditEvent[]; report: AuditReport }>(`/audit/${id}`),

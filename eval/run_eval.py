@@ -50,6 +50,8 @@ class Runner:
         started = time.perf_counter()
         response = self.client.post(path, **body)
         self.latencies.append((time.perf_counter() - started) * 1000)
+        if response.status_code >= 500:
+            return {"crashed": True}
         response.raise_for_status()
         return response.json()
 
@@ -58,6 +60,8 @@ class Runner:
         path = f"/sessions/{view['id']}"
         for text in case["say"]:
             view = self._send(f"{path}/turn", data={"text": text, "focus": case.get("focus", [])})
+            if "crashed" in view:
+                return {**self.client.get(path).json(), "crashed": True}
         if "form" in case:
             values = {k: str(v) for k, v in case["form"].items()}
             view = self._send(f"{path}/form", json={"values": values})
@@ -75,7 +79,7 @@ def judge(case: Case, view: dict[str, Any]) -> dict[str, Any]:
     false_alarms = sorted(codes & CONTRADICTIONS) if case.get("clean") else []
     escalated = bool(view["tickets"])
     guard_wrong = "escalate" in case and escalated != bool(case["escalate"])
-    problems = []
+    problems = ["the server crashed on this sentence"] if view.get("crashed") else []
     problems += [f"{k}: expected {expect[k]}, recorded {v}" for k, v in wrong.items()]
     problems += [f"{k}: expected {expect[k]}, recorded nothing" for k in lost]
     problems += [f"{k}: should stay empty, recorded {v}" for k, v in invented.items()]
@@ -244,7 +248,7 @@ def main() -> None:
     settings = Settings(asr_provider="mock", llm_base_url="", reviewer_passcode="",
                         data_dir=Path(tempfile.mkdtemp(prefix="cairn-eval-")))  # fmt: skip
     packs = {k: pack for k, (pack, _) in load_packs(settings.packs_dir).items()}
-    runner = Runner(TestClient(create_app(settings)))
+    runner = Runner(TestClient(create_app(settings), raise_server_exceptions=False))
     sets = {}
     for name, file, phrases in (("development", "fixtures.yaml", "phrases.yaml"),
                                 ("holdout", "holdout.yaml", "holdout_phrases.yaml")):  # fmt: skip

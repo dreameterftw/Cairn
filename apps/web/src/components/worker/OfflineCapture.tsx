@@ -17,7 +17,7 @@ function Waiting({ item }: { item: Queued }) {
   const t = useText();
   const discard = useQueue((s) => s.discard);
   const { action } = item;
-  const name = action.kind === "text" ? `“${action.text}”` : action.kind === "audio" ? t("Recording", "रिकॉर्डिंग") : action.kind === "photo" ? t("Photo", "फ़ोटो") : t("Answer", "जवाब");
+  const name = action.kind === "text" ? `“${action.text}”` : action.kind === "audio" ? t("Recording", "रिकॉर्डिंग") : action.kind === "photo" ? t("Photo", "फ़ोटो") : action.kind === "ask" ? `“${action.question}”` : t("Answer", "जवाब");
   return (
     <li className="flex items-center justify-between gap-3 py-2">
       <span>{name}{item.refused && <span className="block text-alert">{item.refused}</span>}</span>

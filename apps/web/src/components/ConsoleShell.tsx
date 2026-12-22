@@ -11,6 +11,7 @@ export function ConsoleShell() {
   const links = [
     ["/review", t("Records", "रिकॉर्ड")],
     ["/review/escalations", t("Expert questions", "विशेषज्ञ के सवाल")],
+    ["/review/insights", t("Insights", "क्या सीखा")],
     ["/studio", t("Pack Studio", "पैक स्टूडियो")],
   ];
   return (

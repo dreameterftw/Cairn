@@ -359,6 +359,12 @@ def test_asking_to_repeat_stores_nothing(client: TestClient):
     assert not worker.view["tickets"] and worker.fact("location")["value"] is None
 
 
+def test_numbers_in_an_urgent_report_are_not_measurements(client: TestClient):
+    worker = Worker(client)
+    worker.say("ek mazdoor ke sir se khoon aa raha hai")
+    assert worker.view["tickets"][0]["urgent"] and worker.fact("crew_count")["value"] is None
+
+
 def test_danger_button_is_always_urgent(client: TestClient):
     worker = Worker(client)
     worker.post("ask", question="kuch gadbad hai", urgent=True)

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { AnswerTicket } from "../../components/AnswerTicket";
 import { PasscodeForm } from "../../components/ConsoleShell";
+import { UrgentTag } from "../../components/UrgentTag";
 import { Empty, ErrorNote, Loading } from "../../components/states";
 import { api } from "../../lib/api";
 import { when } from "../../lib/format";
@@ -20,6 +21,7 @@ function Item({ item }: { item: EscalationItem }) {
   });
   return (
     <li className="panel">
+      {ticket.urgent && ticket.status === "open" && <div className="mb-2"><UrgentTag /></div>}
       <p className="text-muted">{pick(item.title)}. {t(`For: ${ticket.escalate_to}`, `किसके लिए: ${ticket.escalate_to}`)}, {when(ticket.at, lang)}{item.synthetic && ` · ${t("synthetic demo", "कृत्रिम डेमो")}`}</p>
       <h2 className="mt-1 text-2xl">“{ticket.question}”</h2>
       <p className="mt-3"><span className="text-muted">{t("Recorded so far: ", "अब तक दर्ज: ")}</span>{ticket.context}</p>

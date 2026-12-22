@@ -73,3 +73,17 @@ test("screens fit a small phone", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
   await page.screenshot(shot("7-small"));
 });
+
+test("danger button sends an urgent report and never replaces a call", async ({ page, request }) => {
+  const start = await request.post("/api/sessions", { data: { pack_id: "ac_service_visit", lang: "hinglish", synthetic: true } });
+  const { id } = await start.json();
+  await page.goto(`/app/s/${id}`);
+  await page.getByRole("button", { name: "Danger" }).click();
+  await expect(page.getByRole("link", { name: "Call 112" })).toHaveAttribute("href", "tel:112");
+  await page.screenshot({ path: "test-results/shots/danger.png", animations: "disabled" });
+  await page.getByRole("button", { name: "Bare electric wire" }).click();
+  await expect(page.getByRole("status").first()).toContainText("call 112");
+  await page.screenshot({ path: "test-results/shots/danger-sent.png" });
+  const view = await (await request.get(`/api/sessions/${id}`)).json();
+  expect(view.tickets[0].urgent).toBe(true);
+});

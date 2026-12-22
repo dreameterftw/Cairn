@@ -4,6 +4,7 @@ import { Icon } from "../../components/Icon";
 import { Sheet } from "../../components/Sheet";
 import { ErrorNote, Loading } from "../../components/states";
 import { StoneStack, type StoneItem } from "../../components/StoneStack";
+import { DangerButton } from "../../components/worker/DangerButton";
 import { FactChip, FactDetails } from "../../components/worker/FactChip";
 import { OfflineCapture } from "../../components/worker/OfflineCapture";
 import { useOnline } from "../../components/worker/WorkerShell";
@@ -43,7 +44,7 @@ function usePrompt(session: Session, fixing: string | null): Prompt {
   }, [session, fixing]);
 }
 
-function Header({ session, step, onMenu }: { session: Session; step: number; onMenu?: () => void }) {
+function Header({ session, step, act, onMenu }: { session: Session; step: number; act: (a: Action) => void; onMenu?: () => void }) {
   const t = useText();
   const pick = usePick();
   return (
@@ -53,6 +54,7 @@ function Header({ session, step, onMenu }: { session: Session; step: number; onM
         <p className="truncate font-semibold">{pick(session.pack.title)}</p>
         <p className="text-sm text-muted">{step ? t(`Step ${step} of ${session.steps.length}`, `कदम ${step} / ${session.steps.length}`) : t("All steps done", "सभी कदम पूरे")}</p>
       </div>
+      <DangerButton act={act} />
       {onMenu && <button className="grid size-12 place-items-center rounded-xl hover:bg-sunk" onClick={onMenu} aria-label={t("Options", "विकल्प")}><Icon name="menu" /></button>}
     </header>
   );
@@ -131,7 +133,7 @@ function GuideView({ session, act, busy, error }: { session: Session; act: (a: A
 
   return (
     <>
-      <Header session={session} step={position} onMenu={() => setSheet("menu")} />
+      <Header session={session} step={position} act={send} onMenu={() => setSheet("menu")} />
       <main className="flex flex-1 flex-col gap-5 px-5 pb-6 pt-4">
         <ReturnedNote session={session} />
         {reply && <p role="status" className={`rounded-2xl p-4 text-lg ${reply.kind === "captured" || reply.kind === "confirmed" ? "bg-sunk" : "bg-amber-wash font-semibold"}`}>{pick(reply.text)}</p>}
@@ -195,7 +197,7 @@ function GuideView({ session, act, busy, error }: { session: Session; act: (a: A
 function Offline({ session, waiting, act }: { session: Session; waiting: Queued[]; act: (a: Action) => Promise<Session | null> }) {
   const send = useCallback((a: Action) => void act(a).catch(() => undefined), [act]);
   const done = session.steps.filter((s) => s.status === "COMPLETE").length;
-  return <><Header session={session} step={Math.min(done + 1, session.steps.length)} /><main className="flex-1 px-5 pb-10 pt-4"><OfflineCapture session={session} waiting={waiting} act={send} /></main></>;
+  return <><Header session={session} step={Math.min(done + 1, session.steps.length)} act={send} /><main className="flex-1 px-5 pb-10 pt-4"><OfflineCapture session={session} waiting={waiting} act={send} /></main></>;
 }
 
 export default function Guide() {

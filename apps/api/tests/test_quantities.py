@@ -146,3 +146,26 @@ def test_sound_alikes_are_symmetric():
 )
 def test_everyday_english_hundreds(text: str, values: list[float]):
     assert [q.value for q in parse_quantities(text)] == values
+
+
+@pytest.mark.parametrize(
+    ("text", "value", "unit"),
+    [
+        ("seventy-five millimetres", 75, "mm"),
+        ("do meter chalis centimeter", 2.4, "m"),
+        ("paanch foot chhe inch", 5.5, "ft"),
+        ("77 degrees fahrenheit", 77, "°F"),
+        ("three quarters of a metre", 0.75, "m"),
+    ],
+)
+def test_everyday_units(text: str, value: float, unit: str):
+    assert [(q.value, q.unit) for q in parse_quantities(text)] == [(value, unit)]
+
+
+def test_separate_lengths_are_not_joined():
+    assert [q.value for q in parse_quantities("12 meter, 30 cm")] == [12, 30]
+
+
+def test_fahrenheit_is_converted():
+    assert convert(77, "°F", "°C") == 25
+    assert convert(25, "°C", "°F") is None

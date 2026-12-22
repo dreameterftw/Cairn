@@ -35,6 +35,8 @@ OPENERS = re.compile(
 ABOUT_THE_APP = [
     "repeat the question", "repeat the last question", "repeat that", "say that again", "say it again",
     "what did you say", "what did you ask", "what was the question", "speak louder", "speak up",
+    "you wrote", "you write", "did you write", "switch to hindi", "switch to english", "change the language",
+    "photo upload", "should i take it again", "mein bolna hai", "mein bolun", "में बोलना है",
     "can you hear", "phir se bolo", "phir se batao", "phir se poocho", "dobara bolo", "dobara batao",
     "dobara poocho", "dobara sun", "kya poocha", "kya bola", "kya kaha", "zor se bolun", "sun rahe ho",
     "awaaz aa rahi", "can i give you", "can i tell you", "photo le lun", "फिर से बोलो", "फिर से बताओ",

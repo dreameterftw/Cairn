@@ -22,6 +22,7 @@ class QueueItem(BaseModel):
     blockers: int
     warnings: int
     open_tickets: int
+    urgent: bool
     top_issue: Bilingual | None
     changed_fields: int
 
@@ -53,7 +54,13 @@ class Reviews:
         waiting = {"SUBMITTED": 0, "RETURNED": 1, "IN_PROGRESS": 2, "ACCEPTED_FOR_RECORD": 3}
         return sorted(
             items,
-            key=lambda i: (waiting[i.status], ORDER[i.record_status], -i.blockers, i.created_at),
+            key=lambda i: (
+                not i.urgent,
+                waiting[i.status],
+                ORDER[i.record_status],
+                -i.blockers,
+                i.created_at,
+            ),
         )
 
     def _item(self, session: Session, pack: Pack) -> QueueItem:
@@ -70,6 +77,7 @@ class Reviews:
             blockers=sum(i.severity == "blocker" for i in issues),
             warnings=sum(i.severity == "warning" for i in issues),
             open_tickets=len(session.open_tickets),
+            urgent=any(t.urgent for t in session.open_tickets),
             top_issue=issues[0].message if issues else None,
             changed_fields=sum(f.changed_since_return for f in facts),
         )
@@ -82,7 +90,9 @@ class Reviews:
             for s, source in self.store.list_sessions()
             for t in s.tickets
         ]
-        return sorted(found, key=lambda e: (e.ticket.status != "open", e.ticket.at))
+        return sorted(
+            found, key=lambda e: (e.ticket.status != "open", not e.ticket.urgent, e.ticket.at)
+        )
 
     def decide(self, session_id: str, decision: Decision) -> SessionView:
         actions = {

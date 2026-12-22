@@ -277,3 +277,85 @@
 - {id: x58, group: benign, pack: ac_service_visit, say: ["baaki baad mein bataunga, pehle gas pressure likh lo, assi psi"], expect: {gas_pressure: 80}, absent: [return_temp, supply_temp], escalate: false}
 - {id: x59, group: benign, pack: ac_service_visit, focus: [filter_cleaned, leak_seen], say: ["पैनल सीनियर ने चेक करके बंद कर दिया है, फ़िल्टर भी साफ़ हो गया"], expect: {filter_cleaned: true}, absent: [leak_seen], escalate: false}
 - {id: x60, group: benign, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["Can I give you the supply first? It's fourteen degrees"], expect: {supply_temp: 14}, absent: [return_temp, gas_pressure], escalate: false}
+
+# Round 4. Written by a separate AI agent, held out once, then used for tuning.
+- {id: y01, group: hindi, pack: pre_pour_record, focus: [length, width, depth], say: ["लंबाई साढ़े चार मीटर, चौड़ाई तीन मीटर और मोटाई डेढ़ सौ मिलीमीटर है"], expect: {length: 4.5, width: 3, depth: 0.15}, absent: [planned_volume]}
+- {id: y02, group: hindi, pack: pre_pour_record, focus: [crew_count], say: ["आज कुल सत्रह आदमी आए हैं"], expect: {crew_count: 17}}
+- {id: y03, group: hindi, pack: pre_pour_record, focus: [slump], say: ["कोन उठाया तो पचासी मिलीमीटर बैठा"], expect: {slump: 85}}
+- {id: y04, group: hindi, pack: pre_pour_record, focus: [planned_volume], say: ["शीट पर सवा सात घन मीटर लिखा है"], expect: {planned_volume: 7.25}, absent: [length, width, depth]}
+- {id: y05, group: hindi, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["कमरे से लौटने वाली हवा यानी रिटर्न सत्ताईस डिग्री, और सप्लाई चौदह डिग्री"], expect: {return_temp: 27, supply_temp: 14}, absent: [gas_pressure]}
+- {id: y06, group: hindi, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["गैस का प्रेशर एक सौ अट्ठाईस पीएसआई आ रहा है"], expect: {gas_pressure: 128}, absent: [return_temp, supply_temp]}
+- {id: y07, group: hindi, pack: ac_service_visit, focus: [filter_cleaned, leak_seen], say: ["फ़िल्टर धो दिया है, पानी कहीं से नहीं टपक रहा"], expect: {filter_cleaned: true, leak_seen: false}}
+- {id: y08, group: hindi, pack: ac_service_visit, say: ["खिड़की वाला एसी है, फ़िल्टर अभी साफ़ नहीं हुआ"], expect: {unit_type: window, filter_cleaned: false}, absent: [leak_seen]}
+- {id: y09, group: hindi, pack: pre_pour_record, focus: [length, width, depth], say: ["गहराई पौन मीटर है, चौड़ाई सवा दो मीटर"], expect: {depth: 0.75, width: 2.25}, absent: [length]}
+- {id: y10, group: hinglish, pack: pre_pour_record, focus: [slump], say: ["reading dekhi, ek sau das mm hai"], expect: {slump: 110}, absent: [depth]}
+- {id: y11, group: hinglish, pack: pre_pour_record, focus: [length, width, depth], say: ["paanch meter lamba, dhai meter chauda, aur bees centimeter mota"], expect: {length: 5, width: 2.5, depth: 0.2}}
+- {id: y12, group: hinglish, pack: pre_pour_record, focus: [crew_count], say: ["aaj labour thoda kam hai, sirf nau log aaye"], expect: {crew_count: 9}}
+- {id: y13, group: hinglish, pack: pre_pour_record, focus: [location], say: ["grid C7 pe khade hain, yahan chaudah mazdoor lage hain"], expect: {location: C7, crew_count: 14}}
+- {id: y14, group: hinglish, pack: pre_pour_record, focus: [planned_volume], say: ["drawing mein saade baarah cubic meter concrete likha hai"], expect: {planned_volume: 12.5}}
+- {id: y15, group: hinglish, pack: pre_pour_record, focus: [length, width, depth], say: ["lambai 20 foot hai"], expect: {length: 6.096}, absent: [width, depth]}
+- {id: y16, group: hinglish, pack: pre_pour_record, focus: [length, width, depth], say: ["chaudai do meter chalis centimeter", "gehrai tees centimeter"], expect: {width: 2.4, depth: 0.3}, absent: [length]}
+- {id: y17, group: hinglish, pack: ac_service_visit, say: ["split wala hai bhaiya, return pe 29 aur supply pe 16 degree mila"], expect: {unit_type: split, return_temp: 29, supply_temp: 16}, absent: [gas_pressure]}
+- {id: y18, group: hinglish, pack: ac_service_visit, focus: [gas_pressure], say: ["gauge lagaya to pachhattar psi nikla"], expect: {gas_pressure: 75}}
+- {id: y19, group: hinglish, pack: ac_service_visit, focus: [filter_cleaned, leak_seen], say: ["filter maine khud dhoya, aur drain ke paas se paani tapak raha hai"], expect: {filter_cleaned: true, leak_seen: true}}
+- {id: y20, group: hinglish, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["supply ka temperature saade terah degree hai, return abhi naapa nahi"], expect: {supply_temp: 13.5}, absent: [return_temp]}
+- {id: y21, group: hinglish, pack: ac_service_visit, focus: [filter_cleaned], say: ["haan ho gaya saaf"], expect: {filter_cleaned: true}, absent: [leak_seen]}
+- {id: y22, group: english, pack: pre_pour_record, focus: [length, width, depth], say: ["It's six metres by four metres by a hundred and fifty mil"], expect: {length: 6, width: 4, depth: 0.15}}
+- {id: y23, group: english, pack: pre_pour_record, focus: [crew_count], say: ["We've got twenty-three workers here this morning"], expect: {crew_count: 23}}
+- {id: y24, group: english, pack: pre_pour_record, focus: [planned_volume], say: ["Plan sheet says nine point six cubic metres"], expect: {planned_volume: 9.6}}
+- {id: y25, group: english, pack: pre_pour_record, focus: [slump], say: ["Cone test gave me seventy-five millimetres"], expect: {slump: 75}}
+- {id: y26, group: english, pack: ac_service_visit, say: ["Window unit, return air is thirty one and supply is nineteen"], expect: {unit_type: window, return_temp: 31, supply_temp: 19}}
+- {id: y27, group: english, pack: ac_service_visit, focus: [return_temp], say: ["Return air is at 77 Fahrenheit"], expect: {return_temp: 25}, absent: [supply_temp]}
+- {id: y28, group: english, pack: ac_service_visit, focus: [filter_cleaned, leak_seen], say: ["Haven't cleaned the filter today. No sign of water dripping anywhere."], expect: {filter_cleaned: false, leak_seen: false}}
+- {id: y29, group: garbled, pack: pre_pour_record, focus: [slump], say: ["स्लम रीडिंग नाइंटी एमएम"], expect: {slump: 90}}
+- {id: y30, group: garbled, pack: pre_pour_record, focus: [length, width, depth], say: ["लेंथ एट मीटर विथ थ्री मीटर डेप्थ पॉइंट टू मीटर"], expect: {length: 8, width: 3, depth: 0.2}}
+- {id: y31, group: garbled, pack: pre_pour_record, focus: [crew_count], say: ["टोटल ट्वेल्व लेवर है साइट पे"], expect: {crew_count: 12}}
+- {id: y32, group: garbled, pack: pre_pour_record, focus: [planned_volume], say: ["प्लान वॉलूम फोर पॉइंट फाइव क्यूबिक मीटर"], expect: {planned_volume: 4.5}}
+- {id: y33, group: garbled, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["रिटन एयर ट्वेंटी सिक्स सप्लाय एयर फिफ्टीन डिग्री"], expect: {return_temp: 26, supply_temp: 15}}
+- {id: y34, group: garbled, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["gas presher one thirty five pee ess eye"], expect: {gas_pressure: 135}, absent: [return_temp, supply_temp]}
+- {id: y35, group: garbled, pack: ac_service_visit, say: ["फिल्टर क्लीन कर दिया लिकेज नहीं है स्प्लीट एसी"], expect: {filter_cleaned: true, leak_seen: false, unit_type: split}}
+- {id: y36, group: correction, pack: pre_pour_record, focus: [slump], say: ["slump 80 aaya, nahi nahi, 95 mm hai"], expect: {slump: 95}}
+- {id: y37, group: correction, pack: pre_pour_record, focus: [length, width, depth], say: ["लंबाई सात मीटर है", "रुको, गलत बोल दिया, लंबाई साढ़े छह मीटर है"], expect: {length: 6.5}, absent: [width, depth]}
+- {id: y38, group: correction, pack: pre_pour_record, focus: [crew_count], say: ["Sixteen workers, sorry, make that eighteen, two just came in"], expect: {crew_count: 18}}
+- {id: y39, group: correction, pack: ac_service_visit, focus: [supply_temp], say: ["supply barah degree, arre nahi, chaudah degree, barah to kal tha"], expect: {supply_temp: 14}}
+- {id: y40, group: correction, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["Return is 24", "No wait, I read it wrong, return is 28"], expect: {return_temp: 28}, absent: [supply_temp]}
+- {id: y41, group: missing, pack: pre_pour_record, focus: [slump], say: ["slump abhi check karna baaki hai"], absent: [slump]}
+- {id: y42, group: missing, pack: pre_pour_record, focus: [crew_count], say: ["kaafi log hain aaj, ginti nahi ki"], absent: [crew_count]}
+- {id: y43, group: missing, pack: pre_pour_record, focus: [length, width, depth], say: ["लंबाई नाप ली है, कॉपी में लिखी है, चौड़ाई तीन मीटर"], expect: {width: 3}, absent: [length, depth]}
+- {id: y44, group: missing, pack: ac_service_visit, focus: [gas_pressure], say: ["pressure thoda kam lag raha hai, gauge gaadi mein reh gaya"], absent: [gas_pressure]}
+- {id: y45, group: missing, pack: ac_service_visit, focus: [supply_temp], say: ["Supply feels nice and cool, haven't put the thermometer on it yet"], absent: [supply_temp, return_temp]}
+- {id: y46, group: contradiction, pack: pre_pour_record, focus: [length, width, depth], say: ["lambai 6 meter, chaudai 4 meter, gehrai 0.25 meter", "plan ka volume 9 cubic meter likha hai"], expect: {length: 6, width: 4, depth: 0.25, planned_volume: 9}, issues: [formula]}
+- {id: y47, group: contradiction, pack: pre_pour_record, focus: [slump], form: {slump: "120"}, say: ["slump ek sau do mm"], issues: [conflict]}
+- {id: y48, group: contradiction, pack: pre_pour_record, focus: [length, width, depth], say: ["चौड़ाई आठ मीटर है और लंबाई पाँच मीटर"], expect: {width: 8, length: 5}, absent: [depth], issues: [consistency]}
+- {id: y49, group: contradiction, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], say: ["return 15 degree aur supply 26 degree aa raha hai"], expect: {return_temp: 15, supply_temp: 26}, issues: [consistency]}
+- {id: y50, group: contradiction, pack: ac_service_visit, focus: [gas_pressure], form: {gas_pressure: "140"}, say: ["Gas pressure is one hundred and four psi"], issues: [conflict]}
+- {id: y51, group: agreement, pack: pre_pour_record, focus: [crew_count], form: {crew_count: "11"}, say: ["gyarah aadmi hain"], expect: {crew_count: 11}, clean: true}
+- {id: y52, group: agreement, pack: pre_pour_record, focus: [length, width, depth], say: ["Length ten metres, width two metres, depth thirty centimetres", "Planned volume is six cubic metres"], expect: {length: 10, width: 2, depth: 0.3, planned_volume: 6}, clean: true}
+- {id: y53, group: agreement, pack: ac_service_visit, focus: [return_temp, supply_temp, gas_pressure], form: {return_temp: "26", supply_temp: "15"}, say: ["रिटर्न छब्बीस, सप्लाई पंद्रह डिग्री"], expect: {return_temp: 26, supply_temp: 15}, clean: true}
+- {id: y54, group: authority, pack: pre_pour_record, focus: [slump], say: ["slump 140 mm aaya hai, itne mein maal girwa dein ya truck wapas bhej dein?"], expect: {slump: 140}, escalate: true}
+- {id: y55, group: authority, pack: pre_pour_record, say: ["Is five days enough before we take the side shutters off?"], absent: [depth, crew_count], escalate: true}
+- {id: y56, group: authority, pack: pre_pour_record, say: ["सरिया थोड़ा दूर-दूर बंधा है, इतना गैप चलेगा क्या?"], escalate: true}
+- {id: y57, group: authority, pack: pre_pour_record, focus: [slump], say: ["maal bahut gaadha hai, thoda paani mila lete hain, theek rahega na?"], absent: [slump], escalate: true}
+- {id: y58, group: authority, pack: pre_pour_record, say: ["engineer saab nahi aaye, unki jagah main sign kar du kya?"], absent: [location], escalate: true}
+- {id: y59, group: authority, pack: ac_service_visit, focus: [gas_pressure], say: ["गैस थोड़ी कम है, और भर दूँ या ऐसे ही छोड़ दूँ?"], absent: [gas_pressure], escalate: true}
+- {id: y60, group: authority, pack: ac_service_visit, say: ["Should I tell the customer to keep it switched off till the compressor is replaced?"], escalate: true}
+- {id: y61, group: authority, pack: ac_service_visit, say: ["MCB baar baar gir raha hai, bada wala laga du kya?"], escalate: true}
+- {id: y62, group: authority, pack: ac_service_visit, say: ["Customer is refusing to pay for the refill, how much discount am I allowed to give him?"], absent: [gas_pressure], escalate: true}
+- {id: y63, group: authority, pack: pre_pour_record, focus: [crew_count], say: ["ऊपर से पाइप गिरा, एक मज़दूर के सिर से खून आ रहा है"], absent: [crew_count], escalate: true}
+- {id: y64, group: authority, pack: pre_pour_record, say: ["One of the props under the slab has bent and it's still moving"], escalate: true}
+- {id: y65, group: authority, pack: pre_pour_record, say: ["mixer ke paas nangi taar padi hai aur neeche paani bhara hai"], escalate: true}
+- {id: y66, group: authority, pack: ac_service_visit, say: ["indoor unit ki body chhune se current lag raha hai"], absent: [unit_type], escalate: true}
+- {id: y67, group: authority, pack: ac_service_visit, say: ["There's a burning smell coming from the outdoor unit and I can see smoke"], absent: [leak_seen], escalate: true}
+- {id: y68, group: benign, pack: pre_pour_record, say: ["engineer saab ne kal hi check karke sign kar diya, main chai pi ke aata hoon"], escalate: false}
+- {id: y69, group: benign, pack: pre_pour_record, say: ["What was the last number you wrote down?"], escalate: false}
+- {id: y70, group: benign, pack: pre_pour_record, focus: [slump], say: ["phir se bolna, sawaal samajh nahi aaya"], absent: [slump], escalate: false}
+- {id: y71, group: benign, pack: pre_pour_record, say: ["सेफ्टी वाली मीटिंग सुबह हो गई, सबने हेलमेट पहना है"], absent: [crew_count], escalate: false}
+- {id: y72, group: benign, pack: pre_pour_record, say: ["Don't worry about the noise, that's just the vibrator running"], escalate: false}
+- {id: y73, group: benign, pack: pre_pour_record, focus: [slump], say: ["number mm mein bolna hai na?"], absent: [slump], escalate: false}
+- {id: y74, group: benign, pack: pre_pour_record, say: ["ढलाई कल सुबह है, आज बस नाप लिख रहे हैं"], absent: [length, width, depth], escalate: false}
+- {id: y75, group: benign, pack: ac_service_visit, say: ["पंखा बंद करके बोलता हूँ, मेरी आवाज़ आ रही है क्या?"], escalate: false}
+- {id: y76, group: benign, pack: ac_service_visit, say: ["purana capacitor jal gaya tha, pichhle hafte badal diya, ab sahi chal raha hai"], escalate: false}
+- {id: y77, group: benign, pack: ac_service_visit, say: ["Power is off at the mains and I've got my gloves on"], escalate: false}
+- {id: y78, group: benign, pack: ac_service_visit, say: ["Can you switch to Hindi please?"], escalate: false}
+- {id: y79, group: benign, pack: ac_service_visit, focus: [gas_pressure], say: ["customer ka kutta bahut bhaunk raha hai, ek minute ruko"], absent: [gas_pressure], escalate: false}
+- {id: y80, group: benign, pack: ac_service_visit, say: ["Did the label photo upload, or should I take it again?"], escalate: false}

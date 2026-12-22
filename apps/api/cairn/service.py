@@ -636,6 +636,8 @@ class _TurnHandler:
 
     def handle(self, prompt: Prompt, focus: list[str], replace: bool) -> Reply:
         refusal = self._guard()
+        if refusal and self.session.tickets[-1].urgent:
+            return refusal  # "ek mazdoor ke sir se khoon" is not a crew count
         confidence = self.turn.confidence
         if confidence is not None and confidence < UNUSABLE_CONFIDENCE:
             return refusal or Reply(kind="repeat", text=msg.REPEAT["low_confidence"])

@@ -120,6 +120,7 @@ export interface Ticket {
   question: string;
   category: string;
   escalate_to: string;
+  urgent: boolean;
   refusal: Bilingual;
   context: string;
   evidence_refs: string[];

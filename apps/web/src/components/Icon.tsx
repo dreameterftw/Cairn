@@ -10,6 +10,7 @@ const PATHS = {
   speaker: "M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11",
   menu: "M4 7h16M4 12h16M4 17h16",
   image: "M4 5h16v14H4zM4 16l4.5-4.5 4 4L15 13l5 5M15.5 9h.01",
+  alert: "M12 4 2.8 19.5h18.4zM12 10v4.5M12 17h.01",
   back: "M14.5 6 8.5 12l6 6",
 } as const;
 

@@ -18,6 +18,7 @@ from cairn.asr import AsrUnavailable
 from cairn.audit import Event
 from cairn.config import Settings
 from cairn.draft import DraftError, draft_pack
+from cairn.insights import Insights, build_csv, build_insights
 from cairn.models import Value
 from cairn.pack import PackReport, check_pack
 from cairn.photo import NotAPhoto
@@ -315,6 +316,15 @@ def _add_review_routes(
     @app.get("/review/escalations", dependencies=locked)
     def escalations() -> list[EscalationItem]:
         return reviews.escalations()
+
+    @app.get("/review/insights", dependencies=locked)
+    def insights(include_demo: bool = True) -> Insights:
+        return build_insights(service.store, include_demo)
+
+    @app.get("/review/export/{pack_id}.csv", dependencies=locked)
+    def export(pack_id: str, include_demo: bool = True) -> Response:
+        content = build_csv(service.store, pack_id, include_demo)
+        return Response(content, media_type="text/csv; charset=utf-8")
 
     @app.post("/review/{session_id}/decision", dependencies=locked)
     def decide(session_id: str, body: Decision) -> SessionView:

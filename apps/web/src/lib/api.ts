@@ -25,6 +25,13 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   throw new ApiError(detail, response.status, body?.issues);
 }
 
+/** For files. Errors read the same way as in `request`. */
+export async function requestFile(path: string, init: RequestInit = {}): Promise<Blob> {
+  const response = await fetch(`${API}${path}`, init).catch(() => { throw new OfflineError("No connection to the server"); });
+  if (!response.ok) throw new ApiError("The file could not be made", response.status);
+  return response.blob();
+}
+
 export const postJson = <T>(path: string, body: unknown, headers: Record<string, string> = {}) =>
   request<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 
@@ -35,7 +42,7 @@ export type Action =
   | { kind: "photo"; field: string; photo: Blob }
   | { kind: "confirm"; fields: string[]; action: "yes" | "no" | "choose"; value?: Value }
   | { kind: "form"; values: Record<string, string> }
-  | { kind: "ask"; question: string }
+  | { kind: "ask"; question: string; urgent?: boolean }
   | { kind: "skip"; field: string; reason: string }
   | { kind: "blur"; photoId: string };
 
@@ -64,7 +71,7 @@ export function sendAction(sessionId: string, action: Action, requestId: string)
     case "form":
       return postJson(`${base}/form`, { values: action.values, request_id: requestId });
     case "ask":
-      return postJson(`${base}/ask`, { question: action.question, request_id: requestId });
+      return postJson(`${base}/ask`, { question: action.question, urgent: action.urgent ?? false, request_id: requestId });
     case "skip":
       return postJson(`${base}/skip`, { field: action.field, reason: action.reason });
     case "blur":

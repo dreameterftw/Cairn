@@ -67,3 +67,14 @@ test("proof file downloads from the record", async ({ page, request }) => {
   await page.getByRole("link", { name: "Download proof file" }).first().click();
   expect((await download).suggestedFilename()).toBe(`cairn-${id}.zip`);
 });
+
+test("insights show what goes missing and export a spreadsheet", async ({ page, request }) => {
+  const id = await submitted(request);
+  await request.post(`/api/sessions/${id}/submit`, { data: { acknowledge_gaps: true } });
+  await page.goto("/review/insights");
+  await expect(page.getByRole("columnheader", { name: "Missing when sent" }).first()).toBeVisible();
+  await page.screenshot({ path: "test-results/shots/insights.png", fullPage: true });
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Download spreadsheet/ }).first().click();
+  expect(readFileSync(await (await download).path(), "utf8")).toContain("Record,Synthetic demo");
+});

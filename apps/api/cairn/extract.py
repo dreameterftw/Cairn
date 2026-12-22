@@ -43,7 +43,23 @@ CORRECTIONS = [
     "एक सेकंड",
     "ग़लती",
 ]
-NEGATIONS = ["without", "nahi", "nahin", "nhi", "no", "not", "didn t", "नहीं", "नही", "never"]
+NEGATIONS = [
+    "without",
+    "haven t",
+    "hasn t",
+    "isn t",
+    "wasn t",
+    "don t",
+    "nahi",
+    "nahin",
+    "nhi",
+    "no",
+    "not",
+    "didn t",
+    "नहीं",
+    "नही",
+    "never",
+]
 AFFIRMATIONS = [
     "haan",
     "han",
@@ -56,6 +72,10 @@ AFFIRMATIONS = [
     "washed",
     "dhoya",
     "dho diya",
+    "raha",
+    "rahi",
+    "रहा",
+    "रही",
     "धोया",
     "धो दिया",
     "क्लीन",
@@ -258,9 +278,12 @@ def extract(
     A question sent to an expert (`is_question`) can carry values, but the question itself
     must never be stored as the answer to a text field.
     """
-    result = Extraction(says_unknown=has_phrase(text, UNKNOWN))
-    if result.says_unknown:
-        return result
+    known = _blank_unknown(text)
+    if known != text:
+        rest = extract(known, pack, expected, today, is_question=True) if known.strip() else None
+        found = rest is not None and bool(rest.candidates or rest.questions)
+        return rest if rest and found else Extraction(says_unknown=True)
+    result = Extraction()
     blocked = _read_patterns(text, pack, result)
     mentions = _find_mentions(text, pack)
     _read_numbers(text, pack, expected, mentions, blocked, result)
@@ -270,6 +293,15 @@ def extract(
     if not is_question and not is_correction and not text.rstrip().endswith("?"):
         _read_free_text(text, pack, expected, result)
     return _question_disagreements(result)
+
+
+def _blank_unknown(text: str) -> str:
+    """Blanks out clauses such as "return abhi naapa nahi". Offsets stay the same."""
+    edges = [0, *(t.end for t in tokenize(text) if t.kind == "sym" and t.text in BREAKS), len(text)]
+    for start, end in zip(edges, edges[1:], strict=False):
+        if has_phrase(text[start:end], UNKNOWN):
+            text = text[:start] + " " * (end - start) + text[end:]
+    return text
 
 
 def _question_disagreements(result: Extraction) -> Extraction:
@@ -369,6 +401,7 @@ def _read_numbers(
     quantities = [
         q for q in parse_quantities(text) if not any(s <= q.start < e for s, e in blocked)
     ]
+    quantities, mentions = _settle_overlaps(text, pack, quantities, mentions)
     spoken = [m for m in mentions if m.field in numeric]
     for run in _runs(text, mentions, quantities):
         inside = [q for q in quantities if run.start <= q.start < run.end]
@@ -381,6 +414,21 @@ def _read_numbers(
                 _settle(text, run, pack.field(mention.field), group, mention.start, result)
         elif not others and not _read_list(text, run, pack, expected, inside, result):
             _read_expected(text, run, pack, expected, inside, result)
+
+
+def _settle_overlaps(
+    text: str, pack: Pack, quantities: list[Quantity], mentions: list[_Mention]
+) -> tuple[list[Quantity], list[_Mention]]:
+    """One word can be a number and a field: "chauda" is wide, "chaudah" is fourteen."""
+
+    def is_field_word(q: Quantity, m: _Mention) -> bool:
+        spelled = shadow(text[m.start : m.end]) in pack.field(m.field).synonyms
+        return spelled and q.unit is None
+
+    clashes = [(q, m) for q in quantities for m in mentions if q.start < m.end and m.start < q.end]
+    words = [q for q, m in clashes if is_field_word(q, m)]
+    numbers = [m for q, m in clashes if not is_field_word(q, m)]
+    return [q for q in quantities if q not in words], [m for m in mentions if m not in numbers]
 
 
 def _assign(
@@ -529,10 +577,18 @@ def _read_expected(
         result.questions.append(Question(field=asked[0].key, kind="unit_mismatch", quote=quote))
 
 
-def _with_leading_no(text: str, start: int) -> int:
-    """In "no leakage anywhere" the "no" comes first and belongs to the leak."""
-    before = [t for t in tokenize(text[:start]) if t.kind != "sym"]
-    return before[-1].start if before and before[-1].key in ("no", "without") else start
+def _with_leading_no(text: str, mention: _Mention, mentions: list[_Mention]) -> int:
+    """In "no sign of any leakage" the "no" comes first and belongs to the leak."""
+    breaks = [t.end for t in tokenize(text) if t.kind == "sym" and t.text in BREAKS]
+    clause = max([0, *(b for b in breaks if b <= mention.start)])
+    earlier = any(clause <= m.start < mention.start for m in mentions)
+    before = text[clause : mention.start]
+    negated = has_phrase(before, NEGATIONS)
+    if not earlier:
+        return clause if negated else mention.start
+    words = [t for t in tokenize(before) if t.kind != "sym"]
+    touching = bool(words) and has_phrase(words[-1].text, NEGATIONS)
+    return clause + words[-1].start if touching else mention.start
 
 
 def _segment_for(text: str, mention: _Mention, mentions: list[_Mention]) -> tuple[int, int]:
@@ -541,8 +597,19 @@ def _segment_for(text: str, mention: _Mention, mentions: list[_Mention]) -> tupl
     later = [m.start for m in mentions if m.start >= mention.end]
     end = min([len(text), *later, *(b for b in breaks if b >= mention.end)])
     if later and end in later or text[mention.end : end].strip():
-        return _with_leading_no(text, mention.start), end
+        return _with_leading_no(text, mention, mentions), end
     return max([0, *(b + 1 for b in breaks if b < mention.start)]), end
+
+
+def _clause_naming_option(text: str, f: FieldSpec) -> tuple[int, int]:
+    """Keeps a "nahi" about something else out of "window AC hai, filter saaf nahi hua"."""
+    words = [w for o in f.options for w in (o.value, *o.synonyms)]
+    breaks = [t.end for t in tokenize(text) if t.kind == "sym" and t.text in BREAKS]
+    edges = [0, *breaks, len(text)]
+    clauses = [
+        (a, b) for a, b in zip(edges, edges[1:], strict=False) if has_phrase(text[a:b], words)
+    ]
+    return clauses[0] if len(clauses) == 1 else (0, len(text))
 
 
 def _read_choices(
@@ -556,11 +623,31 @@ def _read_choices(
         alone = f.type == "enum" and f.key in expected or asked_bools == [f.key]
         if mention:
             start, end = _segment_for(text, mention, mentions)
+            if f.type == "bool" and _split_negation(text, mention, start, end):
+                quote = text[start:end].strip()
+                result.questions.append(
+                    Question(field=f.key, kind="ambiguous", options=[True, False], quote=quote)
+                )
+                continue
         elif alone and not (f.type == "bool" and mentions):
-            start, end = 0, len(text)
+            start, end = _clause_naming_option(text, f)
         else:
             continue
         _read_choice(text, f, start, end, result)
+
+
+def _split_negation(text: str, mention: _Mention, start: int, end: int) -> bool:
+    """A "nahi" between two things may belong to either: "filter saaf nahi leak hai"."""
+    between = text[start : mention.start]
+    after = text[mention.end : end]
+    words = [t.text for t in tokenize(between) if t.kind != "sym"]
+    if len(words) > 1 and has_phrase(words[-1], NEGATIONS):
+        return False  # "paani kahin se nahi tapak raha" speaks only about the leak
+    return (
+        has_phrase(between, NEGATIONS)
+        and has_phrase(after, AFFIRMATIONS)
+        and not has_phrase(between, ["no", "without"])
+    )
 
 
 def _far_negation(part: str) -> bool:
