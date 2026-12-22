@@ -20,6 +20,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
 import baseline  # noqa: E402
+
 from cairn.config import Settings  # noqa: E402
 from cairn.main import create_app  # noqa: E402
 from cairn.pack import Pack, load_packs  # noqa: E402
