@@ -1,0 +1,47 @@
+[project]
+name = "cairn-api"
+version = "0.1.0"
+description = "Cairn: evidence-linked field task records"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.7",
+  "sqlalchemy>=2.0",
+  "python-multipart>=0.0.9",
+  "pillow>=10.3",
+  "opencv-python-headless>=4.9,<5",
+  "imagehash>=4.3",
+  "numpy>=1.26",
+  "pyyaml>=6.0",
+  "simpleeval>=1.0",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.5", "mypy>=1.10", "types-PyYAML"]
+asr = ["faster-whisper>=1.0"]
+ocr = ["rapidocr-onnxruntime>=1.3"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["cairn*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
