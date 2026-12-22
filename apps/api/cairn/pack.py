@@ -79,7 +79,7 @@ class Rule(Model):
 class AuthorityRule(Model):
     id: Key
     patterns: list[str] = Field(min_length=1)
-    category: Literal["safety", "engineering", "medical", "legal", "financial"]
+    category: Literal["safety", "engineering", "medical", "legal", "financial", "general"]
     refusal: Bilingual
     escalate_to: str
 

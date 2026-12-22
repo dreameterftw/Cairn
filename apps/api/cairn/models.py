@@ -128,7 +128,9 @@ class Question(BaseModel):
     """Something heard but not usable yet."""
 
     field: str
-    kind: Literal["ambiguous", "unit_mismatch", "negated", "say_full_date", "quote_missing"]
+    kind: Literal[
+        "ambiguous", "unit_mismatch", "negated", "not_exact", "say_full_date", "quote_missing"
+    ]
     options: list[Value] = []
     quote: str | None = None
 

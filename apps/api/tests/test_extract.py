@@ -39,6 +39,7 @@ def test_one_sentence_fills_three_fields(text: str, pour: Pack):
         ("length 12 meter sorry 14 meter", 14),
         ("लंबाई 12 नहीं 14 मीटर", 14),
         ("nahi, 14 meter", 14),
+        ("length 12 meter, galat bola, 14 meter", 14),
     ],
 )
 def test_spoken_correction_wins(text: str, expected: float, pour: Pack):
@@ -57,6 +58,7 @@ def test_correction_keeps_the_earlier_value(pour: Pack):
         ("crew do teen log", "ambiguous"),
         ("length 12 kilo", "unit_mismatch"),
         ("length 12 meter nahi hai", "negated"),
+        ("length 12 meter se thoda kam", "not_exact"),
     ],
 )
 def test_unclear_values_become_questions(text: str, kind: str, pour: Pack):
@@ -107,6 +109,17 @@ def test_second_pack_needs_no_engine_change(ac: Pack):
         "leak_seen": False,
     }
     assert values("split", ac, ["unit_type"]) == {"unit_type": "split"}
+
+
+def test_correction_that_repeats_the_field_word(pour: Pack):
+    found = extract("crew bees log, arre nahi, pachees log", pour, [])
+    assert [(c.value, c.corrected_from) for c in found.candidates] == [(25, [20])]
+    assert not found.questions
+
+
+def test_distant_negation_is_asked_about(ac: Pack):
+    found = extract("filter dho diya paani kahin se bhi nahi tapak raha", ac, [])
+    assert [(q.field, q.kind) for q in found.questions] == [("filter_cleaned", "ambiguous")]
 
 
 def test_every_quote_is_literally_in_the_transcript(pour: Pack):

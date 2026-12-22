@@ -29,6 +29,14 @@ CORRECTIONS = [
     "सॉरी",
     "मतलब",
     "बल्कि",
+    "galti",
+    "wait",
+    "make that",
+    "i mean",
+    "rather",
+    "scratch that",
+    "गलती",
+    "ग़लती",
 ]
 NEGATIONS = ["nahi", "nahin", "nhi", "no", "not", "didn t", "नहीं", "नही", "never"]
 AFFIRMATIONS = [
@@ -99,6 +107,28 @@ UNKNOWN = [
     "नहीं पता",
     "नापा नहीं",
 ]
+INEXACT = [
+    "se zyada",
+    "se jyada",
+    "se kam",
+    "se thoda",
+    "se upar",
+    "se neeche",
+    "more than",
+    "less than",
+    "at least",
+    "at most",
+    "over",
+    "under",
+    "kam se kam",
+    "से ज़्यादा",
+    "से ज्यादा",
+    "से कम",
+    "से थोड़ा",
+    "से ऊपर",
+    "से नीचे",
+    "कम से कम",
+]
 YES_ONLY = [
     "haan",
     "han",
@@ -139,6 +169,7 @@ NO_ONLY = [
 ]
 FILLER = ["hai", "h", "he", "it", "is", "that", "that s", "s", "है"]
 SEPARATORS = {"x", "×", "*", "by", "into", "guna", "गुणा", "बाय", "बाई"}
+NEAR_WORDS = 5
 BREAKS = {",", ";", "।", ".", "?", "!", "\n"}
 TODAY = ["aaj", "today", "आज"]
 YESTERDAY = ["yesterday"]
@@ -295,18 +326,22 @@ def _runs(text: str, mentions: list[_Mention], quantities: list[Quantity]) -> li
 def _continues(
     text: str, previous: _Run, clause: _Run, mentions: list[_Mention], quantities: list[Quantity]
 ) -> bool:
-    if any(clause.start <= m.start < clause.end for m in mentions):
-        return False
+    said = [q.end for q in quantities if previous.start <= q.start < previous.end]
+    taken_back = bool(said) and has_phrase(text[max(said) : previous.end], CORRECTIONS)
+    known = {m.field for m in mentions if previous.start <= m.start < previous.end}
+    named = {m.field for m in mentions if clause.start <= m.start < clause.end}
+    if named:
+        return taken_back and named <= known
+    says_nothing_else = not any(clause.start <= q.start < clause.end for q in quantities)
+    if says_nothing_else and has_phrase(text[clause.start : clause.end], CORRECTIONS):
+        return True
     before = [m for m in mentions if previous.start <= m.start < previous.end]
     waiting = (
         bool(before)
         and not any(before[-1].end <= q.start < previous.end for q in quantities)
         and not any(previous.start <= q.start < before[-1].start for q in quantities)
     )
-    tail = text[previous.start : previous.end].rstrip(" ,.;।")
-    spans = phrase_spans(tail, CORRECTIONS)
-    ends_with_correction = bool(spans) and spans[-1][1] == len(tail)
-    return waiting or ends_with_correction or starts_with_correction(text[clause.start :])
+    return waiting or taken_back or starts_with_correction(text[clause.start :])
 
 
 def _read_numbers(
@@ -395,6 +430,9 @@ def _settle(
     quantity, value = usable[-1]
     if _is_negated(text, quantity, run):
         result.questions.append(Question(field=spec.key, kind="negated", quote=quote))
+        return
+    if has_phrase(text[run.start : run.end], INEXACT):
+        result.questions.append(Question(field=spec.key, kind="not_exact", quote=quote))
         return
     start = min(anchor, quantity.start)
     end = max(quantity.end, _mention_end(text, anchor, spec))
@@ -506,6 +544,15 @@ def _read_choices(
         _read_choice(text, f, start, end, result)
 
 
+def _far_negation(part: str) -> bool:
+    """ "filter dho diya, paani kahin se nahi ..." : the "nahi" may belong to something else."""
+    spans = phrase_spans(part, NEGATIONS)
+    words_before = (
+        len([t for t in tokenize(part[: spans[0][0]]) if t.kind == "word"]) if spans else 0
+    )
+    return words_before > NEAR_WORDS
+
+
 def _read_choice(text: str, f: FieldSpec, start: int, end: int, result: Extraction) -> None:
     part = text[start:end]
     negated = has_phrase(part, NEGATIONS)
@@ -514,12 +561,13 @@ def _read_choice(text: str, f: FieldSpec, start: int, end: int, result: Extracti
         values = [False] if negated else [True] if has_phrase(part, AFFIRMATIONS) else []
     else:
         values = [o.value for o in f.options if has_phrase(part, [o.value, *o.synonyms])]
-    if len(values) > 1 or (negated and f.type == "enum" and values):
+    unclear = f.type == "bool" and _far_negation(part)
+    if unclear or len(values) > 1 or (negated and f.type == "enum" and values):
         result.questions.append(
             Question(
                 field=f.key,
                 kind="ambiguous",
-                options=[o.value for o in f.options],
+                options=[True, False] if f.type == "bool" else [o.value for o in f.options],
                 quote=part.strip(),
             )
         )

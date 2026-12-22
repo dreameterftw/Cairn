@@ -63,6 +63,12 @@ CASES = [
     ("3/4 inch", 0.75, "in"),
     ("3 1/2 inch", 3.5, "in"),
     ("point twenty five", 0.25, None),
+    # English number words written in Devanagari, as Hindi speech recognition often does
+    ("जीरो पॉइंट टू मीटर", 0.2, "m"),
+    ("ट्वेंटी फोर डिग्री", 24, "°C"),
+    ("वन हंड्रेड ट्वेंटी", 120, None),
+    ("teen chauthai inch", 0.75, "in"),
+    ("तीन चौथाई इंच", 0.75, "in"),
     # units
     ("7 cubic meter", 7, "m3"),
     ("7.2 m3", 7.2, "m3"),
@@ -93,6 +99,7 @@ def test_reads_quantity(text: str, value: float, unit: str | None):
         "2026-03-12",
         "kuch nahi",
         "tin shed",
+        "seven point to cubic meter",
     ],
 )
 def test_ignores_what_is_not_a_quantity(text: str):
@@ -126,3 +133,16 @@ def test_converts_only_within_a_dimension(value, unit, target, expected):
 def test_sound_alikes_are_symmetric():
     assert 50 in SOUND_ALIKE[15]
     assert all(n in SOUND_ALIKE[m] for n, others in SOUND_ALIKE.items() for m in others)
+
+
+@pytest.mark.parametrize(
+    ("text", "values"),
+    [
+        ("one twenty mm", [120]),
+        ("two fifty five", [255]),
+        ("twenty one", [21]),
+        ("one, twenty", [1, 20]),
+    ],
+)
+def test_everyday_english_hundreds(text: str, values: list[float]):
+    assert [q.value for q in parse_quantities(text)] == values

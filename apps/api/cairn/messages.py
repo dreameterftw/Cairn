@@ -120,6 +120,10 @@ QUESTIONS: dict[str, Bilingual] = {
         "You said that value for {en} is wrong. What is the right one?",
         "आपने कहा {hi} का वह आँकड़ा ग़लत है। सही क्या है?",
     ),
+    "not_exact": bi(
+        "You said more or less than a number for {en}. What is the exact reading?",
+        "आपने {hi} किसी नंबर से कम या ज़्यादा बताया। सही रीडिंग क्या है?",
+    ),
     "say_full_date": bi(
         "Please say the full date for {en}, with day, month and year.",
         "{hi} की पूरी तारीख़ बोलें, दिन, महीना और साल।",

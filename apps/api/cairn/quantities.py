@@ -10,105 +10,105 @@ from dataclasses import dataclass
 from cairn.text import Token, tokenize, word_key
 
 _HINDI = """
-0 शून्य जीरो shunya zero
-1 एक ek one
-2 दो do two
-3 तीन teen three
-4 चार char four
-5 पांच पाँच paanch panch five
-6 छह छः छे छ chhah chhe cheh six
-7 सात saat seven
-8 आठ aath eight
-9 नौ nau nine
-10 दस das dus ten
-11 ग्यारह gyarah gyaarah eleven
-12 बारह barah twelve
-13 तेरह terah thirteen
-14 चौदह chaudah fourteen
-15 पंद्रह पन्द्रह pandrah fifteen
-16 सोलह solah sixteen
-17 सत्रह satrah seventeen
-18 अठारह atharah atthara eighteen
-19 उन्नीस unnis nineteen
-20 बीस bees twenty
-21 इक्कीस ikkis
+0 शून्य जीरो shunya zero ज़ीरो
+1 एक ek one वन
+2 दो do two टू
+3 तीन teen three थ्री
+4 चार char four फोर फ़ोर
+5 पांच पाँच paanch panch five फाइव फ़ाइव
+6 छह छः छे छ chhah chhe cheh six सिक्स
+7 सात saat seven सेवन
+8 आठ aath eight एट
+9 नौ nau nine नाइन
+10 दस das dus ten टेन
+11 ग्यारह gyarah gyaarah eleven इलेवन
+12 बारह barah twelve ट्वेल्व
+13 तेरह terah thirteen थर्टीन
+14 चौदह chaudah fourteen फोर्टीन
+15 पंद्रह पन्द्रह pandrah fifteen फिफ्टीन पंदरह पन्दरह
+16 सोलह solah sixteen सिक्सटीन
+17 सत्रह satrah seventeen सेवनटीन
+18 अठारह atharah atthara eighteen एटीन
+19 उन्नीस unnis nineteen नाइनटीन
+20 बीस bees twenty ट्वेंटी
+21 इक्कीस ikkis ikees ikis
 22 बाईस बाइस bais baees
-23 तेईस तेइस teis
+23 तेईस तेइस teis teyis
 24 चौबीस chaubis
 25 पच्चीस pachis pachchis
 26 छब्बीस chhabbis
-27 सत्ताईस सत्ताइस sattais
-28 अट्ठाईस अठ्ठाईस अट्ठाइस atthais
-29 उनतीस untis unatis
-30 तीस tees thirty
-31 इकतीस ikattis iktis
-32 बत्तीस battis
-33 तैंतीस taintis
-34 चौंतीस chautis
-35 पैंतीस paintis
-36 छत्तीस chhattis
-37 सैंतीस saintis
-38 अड़तीस adtis
-39 उनतालीस untalis
-40 चालीस chalis forty
-41 इकतालीस iktalis
-42 बयालीस bayalis
-43 तैंतालीस taintalis
-44 चवालीस chavalis
-45 पैंतालीस paintalis
+27 सत्ताईस सत्ताइस sattais satais sattaees
+28 अट्ठाईस अठ्ठाईस अट्ठाइस atthais athais atthaees
+29 उनतीस untis unatis untees unnatis unattis
+30 तीस tees thirty थर्टी
+31 इकतीस ikattis iktis ikatis ikkatis
+32 बत्तीस battis batis
+33 तैंतीस taintis tentis tetis taitis
+34 चौंतीस chautis chauntis chountis
+35 पैंतीस paintis paintees pentis
+36 छत्तीस chhattis chattis
+37 सैंतीस saintis saintees sentis
+38 अड़तीस adtis artis adtees
+39 उनतालीस untalis unchalis untaalees
+40 चालीस chalis forty फोर्टी
+41 इकतालीस iktalis iktalees
+42 बयालीस bayalis bayaalis
+43 तैंतालीस taintalis tentalis
+44 चवालीस chavalis chauvalis chaualis
+45 पैंतालीस paintalis pentalis
 46 छियालीस chhiyalis
-47 सैंतालीस saintalis
-48 अड़तालीस adtalis
-49 उनचास unchas
-50 पचास pachas fifty
-51 इक्यावन ikyavan
+47 सैंतालीस saintalis sentalis
+48 अड़तालीस adtalis artalis
+49 उनचास unchas unanchas
+50 पचास pachas fifty फिफ्टी
+51 इक्यावन ikyavan ikyawan ikkavan
 52 बावन bavan
-53 तिरपन tirpan
+53 तिरपन tirpan tirepan
 54 चौवन chauvan
 55 पचपन pachpan
 56 छप्पन chhappan
 57 सत्तावन sattavan
-58 अट्ठावन atthavan
-59 उनसठ unsath
-60 साठ saath sath sixty
-61 इकसठ iksath
+58 अट्ठावन atthavan athavan atthawan
+59 उनसठ unsath unsaath
+60 साठ saath sath sixty सिक्सटी
+61 इकसठ iksath iksaath
 62 बासठ basath
 63 तिरसठ tirsath
-64 चौंसठ chausath
+64 चौंसठ chausath chaunsath chausaath
 65 पैंसठ painsath
-66 छियासठ chhiyasath
-67 सड़सठ sadsath
-68 अड़सठ adsath
-69 उनहत्तर unhattar
-70 सत्तर sattar seventy
+66 छियासठ chhiyasath chiyasath
+67 सड़सठ sadsath sarsath satsath
+68 अड़सठ adsath arsath
+69 उनहत्तर unhattar unhatar
+70 सत्तर sattar seventy सेवेंटी
 71 इकहत्तर ikhattar
-72 बहत्तर bahattar
+72 बहत्तर bahattar bahatar
 73 तिहत्तर tihattar
-74 चौहत्तर chauhattar
-75 पचहत्तर pachhattar
+74 चौहत्तर chauhattar chauhatar
+75 पचहत्तर pachhattar pichattar pachattar
 76 छिहत्तर chhihattar
-77 सतहत्तर satahattar
-78 अठहत्तर athahattar
-79 उन्यासी unyasi
-80 अस्सी assi eighty
+77 सतहत्तर satahattar satattar sathattar
+78 अठहत्तर athahattar athattar
+79 उन्यासी unyasi unasi unnasi uniyasi
+80 अस्सी assi eighty एटी
 81 इक्यासी ikyasi
-82 बयासी bayasi
+82 बयासी bayasi bayassi
 83 तिरासी tirasi
-84 चौरासी chaurasi
+84 चौरासी chaurasi chaurassi
 85 पचासी pachasi
 86 छियासी chhiyasi
-87 सत्तासी satasi
-88 अट्ठासी athasi
+87 सत्तासी satasi sattasi
+88 अट्ठासी athasi atthasi
 89 नवासी navasi
-90 नब्बे nabbe ninety
-91 इक्यानवे ikyanve
+90 नब्बे nabbe navve ninety नाइनटी
+91 इक्यानवे ikyanve ikyanave ikyanbe
 92 बानवे banve
 93 तिरानवे tiranve
 94 चौरानवे chauranve
-95 पचानवे pachanve
+95 पचानवे pachanve panchanve pachyanve
 96 छियानवे chhiyanve
 97 सत्तानवे sattanve
-98 अट्ठानवे atthanve
+98 अट्ठानवे atthanve athanve
 99 निन्यानवे ninyanve
 """
 
@@ -126,10 +126,14 @@ def _keys(names: str) -> set[str]:
 
 
 WORDS = _load_words()
-ENGLISH_TENS = _keys("twenty thirty forty fifty sixty seventy eighty ninety")
+ENGLISH_TENS = _keys(
+    "twenty thirty forty fifty sixty seventy eighty ninety"
+    " ट्वेंटी थर्टी फोर्टी फिफ्टी सिक्सटी सेवेंटी एटी नाइनटी"
+)
+ENGLISH_UNDER_TEN = _keys("one two three four five six seven eight nine")
 SCALES = {
-    **dict.fromkeys(_keys("sau सौ hundred"), 100),
-    **dict.fromkeys(_keys("hazaar hazar हज़ार हजार thousand"), 1000),
+    **dict.fromkeys(_keys("sau सौ hundred हंड्रेड"), 100),
+    **dict.fromkeys(_keys("hazaar hazar हज़ार हजार thousand थाउज़ेंड"), 1000),
     **dict.fromkeys(_keys("lakh laakh लाख"), 100_000),
     **dict.fromkeys(_keys("crore karod करोड़"), 10_000_000),
 }
@@ -148,6 +152,7 @@ PARTS = {
     **dict.fromkeys(_keys("quarter pav paav पाव"), 0.25),
     **dict.fromkeys(_keys("paun pauna पौन पौना"), 0.75),
 }
+QUARTERS = _keys("quarters chauthai चौथाई")
 POINT = _keys("point dashamlav dashamlava पॉइंट प्वाइंट पॉइन्ट दशमलव")
 AND = _keys("and aur और")
 
@@ -184,7 +189,7 @@ _unit("psi पीएसआई", "psi", "pressure", 1.0)
 _unit("bar", "bar", "pressure", 14.5037738)
 _unit("volt volts वोल्ट v", "V", "voltage", 1.0)
 _unit("amp amps ampere amperes एम्पियर एंपियर", "A", "current", 1.0)
-_unit("percent pratishat प्रतिशत %", "%", "ratio", 1.0)
+_unit("percent pratishat fisdi प्रतिशत फीसदी फ़ीसदी %", "%", "ratio", 1.0)
 _unit("minute minutes मिनट", "min", "time", 1.0)
 _unit("hour hours ghanta ghante घंटा घंटे", "h", "time", 60.0)
 CUBIC = _keys("cubic ghan क्यूबिक घन")
@@ -295,7 +300,18 @@ class _Reader:
         top, bottom = float(self.tokens[i].text), float(self.tokens[i + 2].text)
         return (top / bottom, i + 3) if 0 < top < bottom <= 16 else None
 
+    def _spoken_hundreds(self, i: int) -> tuple[float, int] | None:
+        """ "one twenty five" is 125 in everyday English."""
+        if self.key(i) not in ENGLISH_UNDER_TEN or self.key(i + 1) not in ENGLISH_TENS:
+            return None
+        hundreds, tens, unit = WORDS[self.key(i)], WORDS[self.key(i + 1)], 0
+        if self.key(i + 2) in ENGLISH_UNDER_TEN:
+            unit = WORDS[self.key(i + 2)]
+        return float(hundreds * 100 + tens + unit), i + (3 if unit else 2)
+
     def _whole(self, i: int) -> tuple[float, int] | None:
+        if spoken := self._spoken_hundreds(i):
+            return spoken
         total, current, seen, after_scale = 0.0, 0.0, False, False
         previous = ""
         while i < len(self.tokens):
@@ -323,11 +339,12 @@ class _Reader:
             i += 1
         return (total + current, i) if seen else None
 
-    def _suffix(self, value: float, i: int) -> tuple[float, int]:
+    def _suffix(self, value: float, i: int) -> tuple[float, int] | None:
         if self.key(i) in POINT:
-            return self._decimal(value, i) or (value, i)
-        if self.key(i) == "quarters" and value == 3:
-            return 0.75, i + 1
+            # "seven point ..." with nothing readable after it is not seven.
+            return self._decimal(value, i)
+        if self.key(i) in QUARTERS and value in (1, 3):
+            return value / 4, i + 1
         slash = self._slash_fraction(i)
         if slash and value == int(value):
             return value + slash[0], slash[1]
