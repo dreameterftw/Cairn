@@ -5,6 +5,8 @@ const TAP = `registerProcessor("tap", class extends AudioWorkletProcessor {
   process(inputs) { if (inputs[0][0]) this.port.postMessage(inputs[0][0].slice()); return true; }
 });`;
 const MAX_SECONDS = 60;
+/** In hands-free mode, give up after this long without any speech. A tap starts it again. */
+const WAIT_FOR_SPEECH_SECONDS = 12;
 const NOISY_FLOOR = 0.05;
 const SPEECH_OVER_FLOOR = 3;
 
@@ -70,10 +72,12 @@ export function useRecorder({ onDone, stopAfterSilence }: Options) {
       setNoisy(floor > NOISY_FLOOR);
     }
     const quietFor = (seconds - current.lastSpeechAt) * 1000;
+    if (stopAfterSilence && !current.heardSpeech && seconds > WAIT_FOR_SPEECH_SECONDS) return void release();
     if (seconds > MAX_SECONDS || (stopAfterSilence && current.heardSpeech && quietFor > stopAfterSilence)) stop();
-  }, [stop, stopAfterSilence]);
+  }, [release, stop, stopAfterSilence]);
 
   const start = useCallback(async () => {
+    if (live.current) return;
     setProblem(null);
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) return setProblem("unsupported");
     try {

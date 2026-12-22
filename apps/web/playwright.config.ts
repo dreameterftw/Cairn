@@ -9,7 +9,9 @@ const python = process.env.PYTHON ?? (process.platform === "win32" ? ".venv\\Scr
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 20_000,
+  // Generous limits: the dev machine sometimes stalls local connections for 10 to 20 seconds.
+  timeout: 90_000,
+  expect: { timeout: 30_000 },
   fullyParallel: true,
   workers: 3,
   reporter: "list",

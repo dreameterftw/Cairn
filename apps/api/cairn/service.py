@@ -137,6 +137,9 @@ class CairnService:
             raise NotAllowed("That task pack does not exist")
         return source
 
+    def pack(self, pack_id: str) -> Pack:
+        return parse_pack(self.pack_source(pack_id))
+
     def import_pack(self, source: str) -> PackReport:
         report = check_pack(source)
         if report.pack:
@@ -633,7 +636,9 @@ class _TurnHandler:
         if prompt.kind == "confirm" and not focus and (answer := self._yes_no(prompt)):
             return answer
         expected = focus or prompt.fields
-        found = extract.extract(self.turn.text, self.pack, expected)
+        found = extract.extract(
+            self.turn.text, self.pack, expected, is_question=refusal is not None
+        )
         fixing = replace or extract.starts_with_correction(self.turn.text)
         captured = self._apply(found, fixing)
         if refusal:

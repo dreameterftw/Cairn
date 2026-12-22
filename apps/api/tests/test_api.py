@@ -259,6 +259,13 @@ def test_open_question_blocks_filing_until_a_person_answers(client: TestClient, 
     decide(client, worker, action="accept")
 
 
+@pytest.mark.parametrize("question", ["dhalai kar sakte hain kya", "yeh kaun sa block hai?"])
+def test_a_question_is_never_stored_as_an_answer(worker: Worker, question: str):
+    assert worker.view["prompt"]["fields"] == ["location"]
+    worker.say(question)
+    assert worker.fact("location")["value"] is None
+
+
 def test_filing_an_incomplete_record_needs_a_note(client: TestClient, worker: Worker):
     worker.post("submit", acknowledge_gaps=True)
     decide(client, worker, 409, action="accept")

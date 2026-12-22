@@ -29,7 +29,7 @@ test("reviewer checks proof, answers the expert question and returns one item", 
   await expect(page.getByRole("alert")).toContainText("Resolve the open expert question first");
   await page.getByLabel("Answer", { exact: true }).fill("I will inspect at 4 pm");
   await page.getByRole("button", { name: "Send answer to the worker" }).click();
-  await expect(page.getByText("Site engineer: I will inspect at 4 pm")).toBeVisible();
+  await expect(page.getByRole("complementary").getByText("Site engineer: I will inspect at 4 pm")).toBeVisible();
 
   await page.getByLabel("Send back: Length").check();
   await page.getByLabel("Note").fill("Measure the length again");

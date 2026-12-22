@@ -16,6 +16,7 @@ export const routes: RouteObject[] = [
       { path: "/how-it-works", lazy: page(() => import("./pages/public/HowItWorks")) },
       { path: "/trust", lazy: page(() => import("./pages/public/Trust")) },
       { path: "/evaluation", lazy: page(() => import("./pages/public/Evaluation")) },
+      { path: "/demo", lazy: page(() => import("./pages/public/Demo")) },
       { path: "/audit/:id", lazy: page(() => import("./pages/public/Audit")) },
       { path: "*", lazy: page(() => import("./pages/public/NotFound")) },
     ],
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/review", lazy: page(() => import("./pages/review/Queue")) },
       { path: "/review/escalations", lazy: page(() => import("./pages/review/Escalations")) },
+      { path: "/studio", lazy: page(() => import("./pages/studio/Studio")) },
       { path: "/review/:id", lazy: page(() => import("./pages/review/Record")) },
     ],
   },

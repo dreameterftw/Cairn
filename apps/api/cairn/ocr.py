@@ -2,6 +2,7 @@
 
 import io
 from functools import lru_cache
+from importlib.util import find_spec
 from typing import Any
 
 import numpy as np
@@ -22,7 +23,7 @@ def _engine() -> Any | None:
 
 
 def available() -> bool:
-    return _engine() is not None
+    return find_spec("rapidocr_onnxruntime") is not None
 
 
 def read_text(data: bytes) -> list[OcrLine] | None:

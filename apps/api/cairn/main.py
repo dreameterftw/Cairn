@@ -17,9 +17,11 @@ from cairn import ocr
 from cairn.asr import AsrUnavailable
 from cairn.audit import Event
 from cairn.config import Settings
+from cairn.draft import DraftError, draft_pack
 from cairn.models import Value
 from cairn.pack import PackReport, check_pack
 from cairn.photo import NotAPhoto
+from cairn.rehearse import Rehearsal, rehearse
 from cairn.review import Decision, EscalationItem, QueueItem, Reviews
 from cairn.service import AuditReport, CairnService, NotAllowed, PackSummary, SessionView
 from cairn.store import SessionMissing
@@ -41,6 +43,15 @@ class Health(BaseModel):
 
 class PackSource(BaseModel):
     source: str = Field(max_length=200_000)
+
+
+class DraftRequest(BaseModel):
+    checklist: str = Field(min_length=1, max_length=20_000)
+    title: str = Field(min_length=1, max_length=80)
+
+
+class RehearseRequest(PackSource):
+    lines: list[Annotated[str, Field(max_length=MAX_TEXT)]] = Field(max_length=50)
 
 
 class StartRequest(BaseModel):
@@ -120,6 +131,10 @@ def _add_error_handlers(app: FastAPI) -> None:
     async def not_allowed(_: Request, err: NotAllowed) -> JSONResponse:
         return answer(409, str(err), issues=[i.model_dump() for i in err.issues])
 
+    @app.exception_handler(DraftError)
+    async def no_draft(_: Request, err: DraftError) -> JSONResponse:
+        return answer(422, str(err))
+
     @app.exception_handler(AsrUnavailable)
     async def no_asr(_: Request, err: AsrUnavailable) -> JSONResponse:
         return answer(503, str(err))
@@ -151,6 +166,20 @@ def _add_public_routes(app: FastAPI, service: CairnService, config: Settings) ->
     @app.post("/packs/validate")
     def validate_pack(body: PackSource) -> PackReport:
         return check_pack(body.source)
+
+    @app.post("/packs/draft")
+    def draft(body: DraftRequest) -> PackSource:
+        """Builds an editable draft pack from a pasted checklist or CSV."""
+        library = [service.pack(p.id) for p in service.packs() if not p.imported]
+        return PackSource(source=draft_pack(body.checklist, body.title, library))
+
+    @app.post("/packs/rehearse")
+    def try_pack(body: RehearseRequest) -> Rehearsal:
+        """Runs sample sentences through a pack without saving anything."""
+        report = check_pack(body.source)
+        if report.pack is None:
+            raise HTTPException(422, "Fix the pack errors first")
+        return rehearse(report.pack, body.lines)
 
     @app.get("/eval/results")
     def eval_results() -> dict:

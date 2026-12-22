@@ -8,7 +8,7 @@
 | 4 | Reviewer access uses one passcode from the environment. Session IDs are unguessable | Lightest protection that is honest for a prototype. Not a replacement for user accounts |
 | 5 | The audit chain is described as tamper-evident against a printed or exported hash | Whoever controls the database could rebuild the whole chain |
 | 6 | `rollup` is replaced by its official WASM build | Windows Application Control blocks the unsigned native file on the dev machine. Works everywhere |
-| 7 | Playwright uses 3 workers | At the default worker count, page loads hung on the dev machine. 2 to 4 were reliable |
+| 7 | Playwright uses 3 workers | More workers made page loads hang on the dev machine
 | 8 | The comparison credits competitors | Sitemate documents confidence flags, human-only fields and an audit trail, so claiming nobody does this would be false |
 | 9 | API supports Python 3.11 and 3.12 | 3.12 locally, both tested in CI |
 | 10 | Trust, issues and statuses are recomputed on every read, never stored | A stored verdict could go stale or be edited. Pure functions are easy to test |
@@ -23,3 +23,7 @@
 | 19 | No browser speech captions | Browser speech recognition sends audio to a cloud service, and interim text could be mistaken for the record |
 | 20 | Original photo files are uploaded, not resized copies | Resizing in the browser strips the date and location. The cost is a larger upload |
 | 21 | Browser tests run without tracing | Tracing with full-page phone screenshots caused timeouts on the dev machine |
+| 22 | A question sent to an expert is never stored as a text answer | Found in a screenshot: "is it safe to start?" had been saved as the site name |
+| 23 | The OCR extra holds OpenCV below version 5 | RapidOCR pulls in opencv-python 5, which has no face detector and broke the server |
+| 24 | Offline work is stored on the phone and judged only by the server later | Two copies of the rules, one in the browser, could disagree |
+| 25 | Browser tests also run in CI, without retries | Local connections on the dev machine stall at random, so CI gives the dependable result |

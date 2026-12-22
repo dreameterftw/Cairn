@@ -5,6 +5,8 @@ import { Sheet } from "../../components/Sheet";
 import { ErrorNote, Loading } from "../../components/states";
 import { StoneStack, type StoneItem } from "../../components/StoneStack";
 import { FactChip, FactDetails } from "../../components/worker/FactChip";
+import { OfflineCapture } from "../../components/worker/OfflineCapture";
+import { useOnline } from "../../components/worker/WorkerShell";
 import { MicButton } from "../../components/worker/MicButton";
 import { PhotoButton } from "../../components/worker/PhotoButton";
 import { PromptActions } from "../../components/worker/PromptActions";
@@ -12,6 +14,7 @@ import { AskSheet, FormSheet, MenuSheet, SkipSheet, TypeSheet } from "../../comp
 import { ApiError, type Action } from "../../lib/api";
 import { fieldSpec } from "../../lib/format";
 import { usePick, usePrefs, useText } from "../../lib/prefs";
+import type { Queued } from "../../lib/queue";
 import { hush, speak } from "../../lib/speak";
 import type { Fact, Prompt, Session, StepStatus } from "../../lib/types";
 import { useRecorder } from "../../lib/useRecorder";
@@ -40,7 +43,7 @@ function usePrompt(session: Session, fixing: string | null): Prompt {
   }, [session, fixing]);
 }
 
-function Header({ session, step, onMenu }: { session: Session; step: number; onMenu: () => void }) {
+function Header({ session, step, onMenu }: { session: Session; step: number; onMenu?: () => void }) {
   const t = useText();
   const pick = usePick();
   return (
@@ -50,7 +53,7 @@ function Header({ session, step, onMenu }: { session: Session; step: number; onM
         <p className="truncate font-semibold">{pick(session.pack.title)}</p>
         <p className="text-sm text-muted">{step ? t(`Step ${step} of ${session.steps.length}`, `कदम ${step} / ${session.steps.length}`) : t("All steps done", "सभी कदम पूरे")}</p>
       </div>
-      <button className="grid size-12 place-items-center rounded-xl hover:bg-sunk" onClick={onMenu} aria-label={t("Options", "विकल्प")}><Icon name="menu" /></button>
+      {onMenu && <button className="grid size-12 place-items-center rounded-xl hover:bg-sunk" onClick={onMenu} aria-label={t("Options", "विकल्प")}><Icon name="menu" /></button>}
     </header>
   );
 }
@@ -84,10 +87,10 @@ function AlreadySent({ session }: { session: Session }) {
   );
 }
 
-function GuideView({ session, act, busy, error }: { session: Session; act: (a: Action) => Promise<Session>; busy: boolean; error: Error | null }) {
+function GuideView({ session, act, busy, error }: { session: Session; act: (a: Action) => Promise<Session | null>; busy: boolean; error: Error | null }) {
   const t = useText();
   const pick = usePick();
-  const { lang, readAloud } = usePrefs();
+  const { lang, readAloud, voiceOnly } = usePrefs();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const fixing = params.get("fix");
@@ -97,11 +100,6 @@ function GuideView({ session, act, busy, error }: { session: Session; act: (a: A
   const reply = session.reply;
   const spoken = `${reply && reply.kind !== "captured" && reply.kind !== "confirmed" ? pick(reply.text) : ""} ${pick(prompt.text)}`.trim();
 
-  useEffect(() => {
-    if (readAloud) void speak(spoken, lang);
-    return hush;
-  }, [spoken, lang, readAloud, session.updated_at]);
-
   const send = useCallback((action: Action) => {
     hush();
     const isAnswer = action.kind === "text" || action.kind === "audio";
@@ -109,12 +107,25 @@ function GuideView({ session, act, busy, error }: { session: Session; act: (a: A
     act(aimed).then(() => fixing && setParams({}, { replace: true }), () => undefined);
   }, [act, fixing, setParams]);
 
-  const recorder = useRecorder({ onDone: useCallback((audio: Blob) => send({ kind: "audio", audio }), [send]) });
+  const recorder = useRecorder({
+    onDone: useCallback((audio: Blob) => send({ kind: "audio", audio }), [send]),
+    stopAfterSilence: voiceOnly ? 1800 : undefined,
+  });
   const position = session.steps.findIndex((s) => s.id === prompt.step_id) + 1;
   const step = session.pack.steps[position - 1];
   const facts = step ? step.fields.map((f) => session.facts.find((x) => x.field === f.key)!) : [];
   const stones = session.steps.map((s) => ({ id: s.id, label: pick(s.title), state: STEP_STONE[s.status] }));
   const canSpeak = prompt.kind === "ask" || prompt.kind === "confirm" || prompt.kind === "choose";
+  const { start: listen } = recorder;
+  const handsFree = voiceOnly && canSpeak && !speechMissing;
+
+  useEffect(() => {
+    let current = true;
+    const reading = readAloud || voiceOnly ? speak(spoken, lang) : Promise.resolve();
+    void reading.then(() => { if (current && handsFree) void listen(); });
+    return () => { current = false; hush(); };
+  }, [spoken, lang, readAloud, voiceOnly, handsFree, listen, session.updated_at]);
+
   const openFact = typeof sheet === "object" && sheet ? session.facts.find((f) => f.field === sheet.fact) : undefined;
   const fix = (fact: Fact) => { setSheet(null); setParams({ fix: fact.field }); };
 
@@ -181,11 +192,19 @@ function GuideView({ session, act, busy, error }: { session: Session; act: (a: A
   );
 }
 
+function Offline({ session, waiting, act }: { session: Session; waiting: Queued[]; act: (a: Action) => Promise<Session | null> }) {
+  const send = useCallback((a: Action) => void act(a).catch(() => undefined), [act]);
+  const done = session.steps.filter((s) => s.status === "COMPLETE").length;
+  return <><Header session={session} step={Math.min(done + 1, session.steps.length)} /><main className="flex-1 px-5 pb-10 pt-4"><OfflineCapture session={session} waiting={waiting} act={send} /></main></>;
+}
+
 export default function Guide() {
   const { id = "" } = useParams();
-  const { query, session, act, busy, error } = useSession(id);
+  const { query, session, act, busy, error, waiting } = useSession(id);
+  const online = useOnline();
   if (query.isPending) return <Loading />;
   if (!session) return <main className="p-5"><ErrorNote error={query.error} onRetry={() => void query.refetch()} /></main>;
   if (session.status === "SUBMITTED" || session.status === "ACCEPTED_FOR_RECORD") return <AlreadySent session={session} />;
+  if (!online || waiting.length) return <Offline session={session} waiting={waiting} act={act} />;
   return <GuideView session={session} act={act} busy={busy} error={error} />;
 }

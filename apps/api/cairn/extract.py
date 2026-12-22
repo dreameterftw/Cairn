@@ -203,8 +203,18 @@ def starts_with_correction(text: str) -> bool:
     return bool(spans) and not text[: spans[0][0]].strip(" ,.")
 
 
-def extract(text: str, pack: Pack, expected: list[str], today: date | None = None) -> Extraction:
-    """Finds field values in one utterance. `expected` lists the fields being asked for."""
+def extract(
+    text: str,
+    pack: Pack,
+    expected: list[str],
+    today: date | None = None,
+    is_question: bool = False,
+) -> Extraction:
+    """Finds field values in one utterance. `expected` lists the fields being asked for.
+
+    A question sent to an expert (`is_question`) can carry values, but the question itself
+    must never be stored as the answer to a text field.
+    """
     result = Extraction(says_unknown=has_phrase(text, UNKNOWN))
     if result.says_unknown:
         return result
@@ -213,7 +223,8 @@ def extract(text: str, pack: Pack, expected: list[str], today: date | None = Non
     _read_numbers(text, pack, expected, mentions, blocked, result)
     _read_choices(text, pack, expected, mentions, result)
     _read_dates(text, pack, expected, mentions, result, today or date.today())
-    _read_free_text(text, pack, expected, result)
+    if not is_question and not text.rstrip().endswith("?"):
+        _read_free_text(text, pack, expected, result)
     return _question_disagreements(result)
 
 
