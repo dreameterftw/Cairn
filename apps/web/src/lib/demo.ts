@@ -35,17 +35,27 @@ export function judge(session: Session, check: Check): Outcome {
   return { check, actual, passed };
 }
 
-async function file(folder: "audio" | "photos", name: string): Promise<Blob> {
-  // The page plays the same file. Sharing the browser cache could leave one request waiting for the other.
-  const response = await fetch(`${API}/demo/files/${folder}/${name}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`Demo file ${name} is missing`);
+const files = new Map<string, Promise<Blob>>();
+
+async function download(path: string): Promise<Blob> {
+  const response = await fetch(`${API}/demo/files/${path}`);
+  if (!response.ok) throw new Error(`Demo file ${path} is missing`);
   return response.blob();
+}
+
+/** Each file is downloaded once and shared with the page. Two requests for the same file could leave one waiting. */
+export function demoFile(folder: "audio" | "photos", name: string): Promise<Blob> {
+  const path = `${folder}/${name}`;
+  const known = files.get(path) ?? download(path);
+  files.set(path, known);
+  known.catch(() => files.delete(path));
+  return known;
 }
 
 async function toAction(step: Step): Promise<Action> {
   switch (step.do) {
-    case "audio": return { kind: "audio", audio: await file("audio", step.file!), focus: step.focus };
-    case "photo": return { kind: "photo", field: step.field!, photo: await file("photos", step.file!) };
+    case "audio": return { kind: "audio", audio: await demoFile("audio", step.file!), focus: step.focus };
+    case "photo": return { kind: "photo", field: step.field!, photo: await demoFile("photos", step.file!) };
     case "form": return { kind: "form", values: step.values! };
     case "confirm": return { kind: "confirm", fields: step.fields!, action: "yes" };
     case "choose": return { kind: "confirm", fields: step.fields!, action: "choose", value: step.value };

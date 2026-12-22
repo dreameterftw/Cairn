@@ -5,15 +5,37 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { ErrorNote, Loading } from "../../components/states";
 import { Waveform } from "../../components/Waveform";
-import { API } from "../../lib/api";
-import { runScenario, scenarios, type Outcome, type Scenario, type Step, type StepResult } from "../../lib/demo";
+import { demoFile, runScenario, scenarios, type Outcome, type Scenario, type Step, type StepResult } from "../../lib/demo";
 import { usePick, useText } from "../../lib/prefs";
 import { STRESS } from "../../lib/stress";
 
+/** An address inside the page for a file that the run has already downloaded. */
+function useDemoFile(folder: "audio" | "photos", name: string) {
+  const [address, setAddress] = useState<string>();
+  useEffect(() => {
+    let made: string | undefined;
+    let left = false;
+    void demoFile(folder, name).then((blob) => { if (!left) setAddress(made = URL.createObjectURL(blob)); }, () => undefined);
+    return () => { left = true; if (made) URL.revokeObjectURL(made); };
+  }, [folder, name]);
+  return address;
+}
+
+function Photo({ name }: { name: string }) {
+  const t = useText();
+  const src = useDemoFile("photos", name);
+  return src ? <img src={src} alt={t("Synthetic demo drawing", "कृत्रिम डेमो चित्र")} className="mt-3 max-h-56 rounded-xl" /> : null;
+}
+
+function Sound({ name }: { name: string }) {
+  const src = useDemoFile("audio", name);
+  return src ? <Waveform src={src} /> : <div className="mt-3 h-14" />;
+}
+
 function Input({ step }: { step: Step }) {
   const t = useText();
-  if (step.do === "photo") return <img src={`${API}/demo/files/photos/${step.file}`} alt={t("Synthetic demo drawing", "कृत्रिम डेमो चित्र")} className="mt-3 max-h-56 rounded-xl" />;
-  if (step.do === "audio") return <><Waveform src={`${API}/demo/files/audio/${step.file}`} /><p className="mt-2 text-sm text-muted">{t("Tones and noise with a scripted transcript, not real speech.", "असली आवाज़ नहीं, लिखे हुए शब्दों वाली ध्वनि।")}</p></>;
+  if (step.do === "photo") return <Photo name={step.file!} />;
+  if (step.do === "audio") return <><Sound name={step.file!} /><p className="mt-2 text-sm text-muted">{t("Tones and noise with a scripted transcript, not real speech.", "असली आवाज़ नहीं, लिखे हुए शब्दों वाली ध्वनि।")}</p></>;
   const said = step.text ?? step.question ?? (step.values && Object.entries(step.values).map(([k, v]) => `${k}: ${v}`).join(", "));
   return said ? <p className="mt-2 text-xl">“{said}”</p> : null;
 }
