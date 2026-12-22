@@ -1,7 +1,7 @@
 # Demo script (3 minutes)
 
 **Before you start:** open https://cairn-virid-phi.vercel.app a minute early to wake the server, and sign in to the reviewer console. Bookmark `/demo`, `/review`, `/studio` and `/evaluation`. Say that all data is synthetic and that demo clips use a mock recogniser.
-
+ 
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Landing page | "A missing number is easy to fix on site, and costly after everyone leaves. Cairn asks before they leave." |
